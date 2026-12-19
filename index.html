@@ -154,6 +154,11 @@ input[type=search]{font:inherit;font-size:16px;padding:9px 14px;border:1px solid
 .tip{background:var(--sf);border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;font-size:15px}
 .tip b{color:var(--red)}
 @media(max-width:560px){.mmrow{grid-template-columns:minmax(0,1fr)}.brs{margin:10px 0 0 10px}.brs::before{display:none}}
+.chk{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:30px}
+.chk li{break-inside:avoid;padding:7px 0;border-bottom:1px dashed var(--line)}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--teal)}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
 footer a{color:var(--teal)}
 @media(max-width:860px){.hero,.band,.two{grid-template-columns:minmax(0,1fr)}}
@@ -326,7 +331,7 @@ const app=document.getElementById('app');
 const state={};
 
 function pills(cur){
-  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],['memo','মনে রাখার কৌশল'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],['memo','মনে রাখার কৌশল'],['rev','প্রিলি রিভিশন'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const a=document.querySelector('.pills a[aria-current]'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 
@@ -899,6 +904,111 @@ function memo(){
   document.getElementById('mm').addEventListener('click',e=>{const b=e.target.closest('.rv');if(!b)return;b.nextElementSibling.hidden=false;b.remove();});
 }
 
+// ===== প্রিলি রিভিশন: বারবার আসা প্রশ্ন, শেষ মুহূর্তের তথ্য, সাম্প্রতিক ঘটনা =====
+// REP: [বিষয়, প্রশ্নের বিষয়বস্তু ও উত্তরের ইঙ্গিত, [যে বিসিএসগুলোতে এসেছে]] — ১২টি প্রশ্নপত্র গুনে
+const REP=[
+ ['বাংলা','শ্রীকৃষ্ণকীর্তন (বড়ু চণ্ডীদাস; বাঁকুড়ার কাঁকিল্যা গ্রামে পাওয়া)',['৩৮','৪৩','৪৬','৪৭']],
+ ['বাংলা','আলাওল (পদ্মাবতী, তোহফা, হপ্তপয়কর; ১৭শ শতক, আরাকান)',['৩৫','৩৬','৪৬','৪৭']],
+ ['বাংলা','ফোর্ট উইলিয়াম কলেজ ও তার লেখকেরা',['৩৬','৩৮','৪৬','৪৭']],
+ ['বাংলা','জসীমউদ্‌দীন (কবর, নকশী কাঁথার মাঠ, নাটক)',['৩৬','৩৮','৪০','৪৭','৫০']],
+ ['বাংলা','শামসুর রাহমান (আসাদের শার্ট, বন্দী শিবির থেকে, উপন্যাস, ছদ্মনাম)',['৩৭','৩৮','৪৪','৪৬','৫০']],
+ ['বাংলা','ছদ্মনাম (বীরবল, কালকূট, নীললোহিত, মজলুম আদিব)',['৩৮','৪১','৪৫','৫০']],
+ ['বাংলা','নীলদর্পণ (দীনবন্ধু মিত্র; ইংরেজি অনুবাদ)',['৩৮','৪০','৪৬']],
+ ['বাংলা','চর্যাপদের ধর্ম: বৌদ্ধ সহজিয়া',['৪০','৪৬']],
+ ['বাংলা','বিদ্যাসাগরের আত্মজীবনী',['৩৫','৩৮']],
+ ['বাংলা','বিষাদ-সিন্ধু কোন ধরনের রচনা (মীর মশাররফ)',['৩৬','৪৩']],
+ ['বাংলা','"সকলের তরে সকলে আমরা" (কামিনী রায়)',['৪৩','৪৭']],
+ ['বাংলা','চাঁদের অমাবস্যা (সৈয়দ ওয়ালীউল্লাহ)',['৪৩','৪৭']],
+ ['বাংলা','দৌলত উজির বাহরাম খান (লায়লী-মজনু)',['৩৮','৪৫']],
+ ['বাংলা','রক্তকরবী (রবীন্দ্রনাথ; রঞ্জন-নন্দিনী)',['৪৬','৪৭']],
+ ['বাংলা','আলালের ঘরের দুলাল (প্যারীচাঁদ মিত্র)',['৪৪','৪৭']],
+ ['বাংলা','মুক্তিযুদ্ধভিত্তিক নাটক',['৩৬','৪১']],
+ ['বাংলা','নজরুলের বাজেয়াপ্ত বই',['৪১','৪৭']],
+ ['বাংলা','মুসলিম সাহিত্য সমাজ (১৯২৬, "বুদ্ধির মুক্তি")',['৪৫','৫০']],
+ ['ইংরেজি','Hamlet (উক্তি, পটভূমি Denmark)',['৩৫','৪১','৪৫','৪৬','৪৭']],
+ ['ইংরেজি','G. B. Shaw-এর নাটক',['৩৫','৩৬','৩৮','৪১','৪৩']],
+ ['ইংরেজি','Othello (Moor, Desdemona, রুমাল)',['৩৫','৩৭','৪৪']],
+ ['ইংরেজি','A Passage to India (E. M. Forster)',['৩৬','৪১','৫০']],
+ ['ইংরেজি','The Rime of the Ancient Mariner (Coleridge; Albatross)',['৩৮','৪৩','৫০']],
+ ['ইংরেজি','John Donne (metaphysical)',['৩৮','৪০','৪৭']],
+ ['ইংরেজি','Alexander Pope (Rape of the Lock, Essay on Man)',['৩৮','৪০','৪৩']],
+ ['ইংরেজি','"Frailty, thy name is woman" (Hamlet)',['৩৬','৪৬']],
+ ['ইংরেজি','Elegy Written in a Country Churchyard (Thomas Gray)',['৩৬','৩৭']],
+ ['ইংরেজি','Ozymandias (Shelley)',['৪৪','৪৫']],
+ ['ইংরেজি','Moby Dick (Herman Melville)',['৪৩','৪৫']],
+ ['ইংরেজি','Riders to the Sea (J. M. Synge; একাঙ্ক নাটক)',['৩৫','৪৭']],
+ ['ইংরেজি','সবচেয়ে বিখ্যাত ব্যঙ্গকার: Jonathan Swift',['৩৮','৪৬']],
+ ['ইংরেজি','Golden Age of English literature: Elizabethan',['৩৮','৪৬']],
+ ['ইংরেজি','Waiting for Godot (Beckett; absurd drama)',['৪৭','৫০']],
+ ['ইংরেজি','Rubaiyat of Omar Khayyam-এর অনুবাদক: Edward FitzGerald',['৪০','৫০']],
+ ['ইংরেজি','Wuthering Heights (Emily Brontë; Heathcliff)',['৪০','৫০']],
+ ['ইংরেজি','Paradise Lost (Milton)',['৪৩','৪৫']],
+ ['ইংরেজি','Doctor Faustus (Marlowe)',['৪০','৪১']],
+ ['ইংরেজি','Ulysses (Tennyson-এর কবিতা)',['৪১','৪৪']],
+ ['ইংরেজি','Merchant of Venice (Shylock)',['৩৬','৪১']],
+ ['ইংরেজি','The Return of the Native (Hardy; Clym)',['৩৬','৪৪']],
+ ['ইংরেজি','Ernest Hemingway (Sun Also Rises, Farewell to Arms)',['৩৭','৪৬']]
+];
+// শেষ মুহূর্তের তথ্য, বিষয় অনুযায়ী
+const LAST={
+ 'বাংলা':['চর্যাপদ আবিষ্কার ১৯০৭, হরপ্রসাদ শাস্ত্রী, নেপালের রাজদরবার','প্রথম সার্থক উপন্যাস: দুর্গেশনন্দিনী (১৮৬৫, বঙ্কিমচন্দ্র)','প্রথম সার্থক নাটক: শর্মিষ্ঠা (১৮৫৯); প্রথম সার্থক ট্র্যাজেডি: কৃষ্ণকুমারী (মধুসূদন)','বাংলা গদ্যের যতিচিহ্নের প্রবর্তক: ঈশ্বরচন্দ্র বিদ্যাসাগর','প্রথম বাংলা ব্যাকরণ: মানোএল দা আসসুম্পসাঁও (১৭৪৩, পর্তুগিজ ভাষায়)','রবীন্দ্রনাথের নোবেল: ১৯১৩, গীতাঞ্জলি (Song Offerings)','বাংলা একাডেমি প্রতিষ্ঠা: ৩ ডিসেম্বর ১৯৫৫, বর্ধমান হাউস','বর্ণমালা: স্বরবর্ণ ১১, ব্যঞ্জনবর্ণ ৩৯; মৌলিক স্বরধ্বনি ৭; যৌগিক স্বরবর্ণ ২ (ঐ, ঔ)','প্রধান সমাস ৬টি: দ্বন্দ্ব, কর্মধারয়, তৎপুরুষ, বহুব্রীহি, দ্বিগু, অব্যয়ীভাব','"কবর" নাটক: মুনীর চৌধুরী, ১৯৫৩, কারাগারে লেখা','লালসালু: সৈয়দ ওয়ালীউল্লাহ, ১৯৪৮','"আমার ভাইয়ের রক্তে রাঙানো": আবদুল গাফ্‌ফার চৌধুরী; সুর আলতাফ মাহমুদ'],
+ 'ইংরেজি':['Father of English poetry: Geoffrey Chaucer','Father of English novel: Henry Fielding','Father of English tragedy: Christopher Marlowe','Shakespeare: ৩৭টি নাটক, ১৫৪টি সনেট','Lyrical Ballads (১৭৯৮): Romantic যুগের সূচনা','প্রথম আনুষ্ঠানিক Poet Laureate: John Dryden','"A thing of beauty is a joy for ever": Keats (Endymion)','"The child is father of the man": Wordsworth','one of + plural noun + singular verb: One of the boys is absent','Neither…nor / Either…or: verb কাছের subject অনুযায়ী','It is high time + past tense: It is high time we left','Hardly…when, No sooner…than, Scarcely…when: জোড়াগুলো বদলায় না'],
+ 'বাংলাদেশ':['সংবিধান গৃহীত ৪ নভেম্বর ১৯৭২, কার্যকর ১৬ ডিসেম্বর ১৯৭২','সংবিধান: প্রস্তাবনা, ১১ ভাগ, ১৫৩ অনুচ্ছেদ; ২০১৮ পর্যন্ত ১৭টি সংশোধনী (জুলাই সনদ অনুযায়ী সংস্কারের সর্বশেষ অবস্থা মিলিয়ে নিন)','জনশুমারি ২০২২: জনসংখ্যা প্রায় ১৬ কোটি ৫১ লাখ','মুক্তিযুদ্ধ: ১১টি সেক্টর; বীরশ্রেষ্ঠ ৭ জন; খেতাব ৪ ধরনের','মুজিবনগর সরকার: গঠন ১০ এপ্রিল, শপথ ১৭ এপ্রিল ১৯৭১','ইউনেস্কো বিশ্ব ঐতিহ্য: পাহাড়পুর ও ষাট গম্বুজ মসজিদ (১৯৮৫), সুন্দরবন (১৯৯৭)','ইউনেস্কো অধরা ঐতিহ্য: বাউল গান (২০০৫), জামদানি (২০১৩), পহেলা বৈশাখের শোভাযাত্রা (২০১৬), শীতলপাটি (২০১৭), রিকশা ও রিকশাচিত্র (২০২৩)','পদ্মা সেতু: ৬.১৫ কিমি, চালু ২৫ জুন ২০২২','প্রথম যোগাযোগ উপগ্রহ উৎক্ষেপণ: ১২ মে ২০১৮','ভারতের সাথে সীমান্ত সবচেয়ে দীর্ঘ; মিয়ানমারের সাথে প্রায় ২৭১ কিমি','সরকারি কর্ম কমিশন: সংবিধানের ১৩৭ অনুচ্ছেদ','সমুদ্রসীমা রায়: মিয়ানমার ২০১২, ভারত ২০১৪'],
+ 'আন্তর্জাতিক':['জাতিসংঘ: ২৪ অক্টোবর ১৯৪৫; সদস্য ১৯৩','বাংলাদেশ জাতিসংঘের সদস্য: ১৭ সেপ্টেম্বর ১৯৭৪ (১৩৬তম)','ন্যাটো ১৯৪৯; সদস্য ৩২ (সর্বশেষ সুইডেন, ২০২৪)','আসিয়ান ১৯৬৭; সদস্য ১১ (সর্বশেষ তিমুর-লেস্তে, ২০২৫)','সার্ক ১৯৮৫, ঢাকায় প্রতিষ্ঠা, সদর দপ্তর কাঠমান্ডু','বিমসটেক ১৯৯৭; সদর দপ্তর ঢাকা','ওআইসি ১৯৬৯; সদর দপ্তর জেদ্দা','ইইউ: মাস্ট্রিখট চুক্তি; সদস্য ২৭','IMF ও বিশ্বব্যাংক: ব্রেটন উডস সম্মেলন ১৯৪৪; WTO ১৯৯৫','প্রণালী: মালাক্কা, হরমুজ (ইরান-ওমান), পক (ভারত-শ্রীলঙ্কা), বসফরাস, জিব্রাল্টার','সীমারেখা: ডুরান্ড (পাকিস্তান-আফগানিস্তান), ম্যাকমোহন (ভারত-চীন), র‍্যাডক্লিফ (ভারত-পাকিস্তান), ৩৮তম অক্ষরেখা (দুই কোরিয়া)'],
+ 'ভূগোল':['কর্কটক্রান্তি রেখা বাংলাদেশের মাঝ দিয়ে গেছে','বাংলাদেশ: ২০°৩৪′–২৬°৩৮′ উত্তর অক্ষাংশ, ৮৮°০১′–৯২°৪১′ পূর্ব দ্রাঘিমা','সর্বোচ্চ শৃঙ্গ (সরকারি): তাজিংডং','একমাত্র প্রবাল দ্বীপ: সেন্ট মার্টিন','দীর্ঘতম সমুদ্রসৈকত: কক্সবাজার','সমুদ্রবন্দরের ঘূর্ণিঝড় সংকেত ১ থেকে ১১','ওজোনস্তর: স্ট্র্যাটোস্ফিয়ারে','বৃহত্তম মহাসাগর প্রশান্ত; দীর্ঘতম নদী নীল','ভূমিকম্প মাপার স্কেল রিখটার; যন্ত্র সিসমোগ্রাফ'],
+ 'বিজ্ঞান':['আলোর বেগ প্রায় ৩ × ১০⁸ মি/সে; বাতাসে শব্দের বেগ প্রায় ৩৩২ মি/সে (০°সে)','পানির ঘনত্ব সবচেয়ে বেশি ৪°সে-তে','বৃহত্তম গ্রন্থি যকৃৎ; বৃহত্তম অঙ্গ ত্বক','সর্বজনীন রক্তদাতা O−, সর্বজনীন গ্রহীতা AB+','ইনসুলিন: অগ্ন্যাশয়ের আইলেটস অব ল্যাঙ্গারহ্যান্স','হাসির গ্যাস নাইট্রাস অক্সাইড; শুষ্ক বরফ কঠিন CO₂','সাদা আলোয় ৭ রং: বেনীআসহকলা','সালোকসংশ্লেষণে মুক্ত অক্সিজেন আসে পানি থেকে','ডেঙ্গু: এডিস মশা, ভাইরাস; ম্যালেরিয়া: স্ত্রী অ্যানোফিলিস, প্লাজমোডিয়াম'],
+ 'আইসিটি':['কম্পিউটারের জনক: চার্লস ব্যাবেজ','WWW: টিম বার্নার্স-লি; ইমেইল: রে টমলিনসন','IPv4 ৩২ বিট, IPv6 ১২৮ বিট, MAC ঠিকানা ৪৮ বিট','পোর্ট: HTTP ৮০, HTTPS ৪৪৩','RAM অস্থায়ী (volatile); সবচেয়ে দ্রুত মেমোরি রেজিস্টার','সর্বজনীন গেট: NAND ও NOR','SQL = Structured Query Language','"কৃত্রিম বুদ্ধিমত্তা" শব্দ: জন ম্যাকার্থি, ১৯৫৬'],
+ 'গণিত':['১ থেকে n পর্যন্ত যোগফল n(n+1)/2; বর্গের যোগফল n(n+1)(2n+1)/6','বৃত্ত: ক্ষেত্রফল πr², পরিধি 2πr','সমবাহু ত্রিভুজের ক্ষেত্রফল (√3/4)a²','n বাহুর বহুভুজ: অন্তঃকোণের সমষ্টি (n−2)×180°, কর্ণ n(n−3)/2','সরল মুনাফা I = Pnr; চক্রবৃদ্ধি মূলধন A = P(1+r)ⁿ','লাভের শতকরা হার = লাভ ÷ ক্রয়মূল্য × ১০০','log 1 = 0; logₐ a = 1','ঘড়ির কাঁটার কোণ |30H − 5.5M|'],
+ 'নৈতিকতা':['"সুশাসন" ধারণা জনপ্রিয় করে বিশ্বব্যাংক, ১৯৮৯','জাতীয় শুদ্ধাচার কৌশল: ২০১২','তথ্য অধিকার আইন ২০০৯; দুদক ২০০৪; মানবাধিকার কমিশন আইন ২০০৯','UNCAC: গৃহীত ২০০৩, কার্যকর ২০০৫; বাংলাদেশ অনুসমর্থন ২০০৭','আন্তর্জাতিক দুর্নীতিবিরোধী দিবস: ৯ ডিসেম্বর','The Republic: প্লেটো; Politics: অ্যারিস্টটল; Leviathan: হবস; The Social Contract: রুশো','আইনের শাসন: এ. ভি. ডাইসি; উপযোগবাদ: বেন্থাম','মূল্যবোধ শিক্ষার প্রথম ও প্রধান উৎস: পরিবার']
+};
+// সাম্প্রতিক ঘটনা (ডিসেম্বর ২০২৬ পর্যন্ত যাচাই করা)
+const NOW=[
+ ['বাংলাদেশ','১৩তম জাতীয় সংসদ নির্বাচন: ১২ ফেব্রুয়ারি ২০২৬; বিএনপি ২০৯ আসন, জামায়াত ৬৮','একই দিনে জুলাই জাতীয় সনদের গণভোট: "হ্যাঁ" প্রায় ৬৮%'],
+ ['বাংলাদেশ','প্রধানমন্ত্রী: তারেক রহমান, শপথ ১৭ ফেব্রুয়ারি ২০২৬',''],
+ ['বাংলাদেশ','রাষ্ট্রপতি: মির্জা ফখরুল ইসলাম আলমগীর, নির্বাচিত ২০ আগস্ট ২০২৬ (২৩তম রাষ্ট্রপতি)',''],
+ ['বাংলাদেশ','বাজেট ২০২৬–২৭: ৯ লাখ ৩৮ হাজার কোটি টাকা; অর্থমন্ত্রী আমীর খসরু মাহমুদ চৌধুরী','বিএনপি সরকারের প্রথম বাজেট'],
+ ['বাংলাদেশ','এলডিসি উত্তরণ: নভেম্বর ২০২৬ থেকে তিন বছর পিছিয়ে নভেম্বর ২০২৯',''],
+ ['আন্তর্জাতিক','জলবায়ু সম্মেলন: কপ৩০ বেলেম, ব্রাজিল (নভেম্বর ২০২৫); কপ৩১ তুরস্ক (২০২৬)',''],
+ ['আন্তর্জাতিক','জাতিসংঘের নতুন মহাসচিব দায়িত্ব নেবেন ১ জানুয়ারি ২০২৭; বাছাই চলছে','পরীক্ষার আগে নাম মিলিয়ে নিন'],
+ ['আন্তর্জাতিক','আসিয়ানের ১১তম সদস্য: তিমুর-লেস্তে (অক্টোবর ২০২৫)',''],
+ ['খেলা','ফিফা বিশ্বকাপ ২০২৬: চ্যাম্পিয়ন স্পেন, ফাইনালে আর্জেন্টিনাকে ১–০ গোলে হারিয়ে','আয়োজক যুক্তরাষ্ট্র, কানাডা, মেক্সিকো'],
+ ['পুরস্কার','সাহিত্যে নোবেল ২০২৬: অ্যান কারসন (কানাডা)','']
+];
+const rstate={sub:'বাংলা',done:{}};
+try{rstate.done=JSON.parse(localStorage.getItem('bcs-rev-done')||'{}')}catch(e){}
+function rev(){
+  const subs=Object.keys(LAST);
+  const repBn=REP.filter(r=>r[0]==='বাংলা'), repEn=REP.filter(r=>r[0]==='ইংরেজি');
+  const allN=subs.reduce((a,s)=>a+LAST[s].length,0), doneN=Object.keys(rstate.done).filter(k=>rstate.done[k]).length;
+  const repTable=list=>`<div class="card scroll"><table class="cmp"><thead><tr><th>যা এসেছে</th><th class="n">কতবার</th><th>কোন বিসিএসে</th></tr></thead><tbody>${list.sort((a,b)=>b[2].length-a[2].length).map(r=>`<tr><td>${esc(r[1])}</td><td class="n"><b>${bn(r[2].length)}</b></td><td>${r[2].map(e=>`<span class="tag">${e}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
+  app.innerHTML=`
+  <div class="band">
+    <div><div class="eyebrow">প্রিলির আগে শেষবার</div>
+      <h1>যা <span class="hi">বারবার আসে</span>, আর যা না জানলেই নয়</h1>
+      <p>১২টি প্রশ্নপত্র গুনে একাধিকবার আসা প্রশ্ন, প্রতিটি বিষয়ের শেষ মুহূর্তের তথ্য আর ২০২৫–২৬ সালের সাম্প্রতিক ঘটনা।</p></div>
+    <div class="kp">
+      <div><b>${bn(REP.length)}</b><span>বারবার আসা সাহিত্যের প্রশ্ন</span></div>
+      <div><b>${bn(allN)}</b><span>শেষ মুহূর্তের তথ্য</span></div>
+      <div><b>${bn(NOW.length)}</b><span>সাম্প্রতিক ঘটনা</span></div>
+      <div><b id="rdone">${bn(doneN)} / ${bn(allN)}</b><span>আপনার পড়া শেষ</span></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sech"><h2>একাধিক বিসিএসে এসেছে: বাংলা সাহিত্য</h2><span class="mut">একই লেখক, বই বা প্রশ্ন ২ বা তার বেশিবার</span></div>${repTable(repBn)}</div>
+  <div class="sec"><div class="sech"><h2>একাধিক বিসিএসে এসেছে: ইংরেজি সাহিত্য</h2></div>${repTable(repEn)}
+    <div class="src">৩৫তম থেকে ৫০তম পর্যন্ত ১২টি সাধারণ প্রিলির প্রশ্ন গুনে তৈরি। কোন প্রশ্ন একই বিষয়ের, সেই মিল আমরা দেখেছি; প্রশ্নের ভাষা হুবহু এক না-ও হতে পারে।</div></div>
+  <div class="sec"><div class="qhead"><h2 style="font-size:clamp(22px,3vw,30px)">শেষ মুহূর্তের তথ্য</h2>
+    <div class="filters" id="rs" role="group" aria-label="বিষয়">${subs.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===rstate.sub}">${esc(s)}</button>`).join('')}</div></div>
+    <div class="card"><ul class="chk" id="rl"></ul><div class="src">টিক দিলে এই ব্রাউজারে মনে রাখা হয়।</div></div></div>
+  <div class="sec"><div class="sech"><h2>সাম্প্রতিক ঘটনা ২০২৫–২৬</h2><span class="mut">ডিসেম্বর ২০২৬ পর্যন্ত যাচাই করা</span></div>
+    <div class="card"><ul class="facts">${NOW.map(n=>`<li><span>${esc(n[1])}${n[2]?`<br><span class="mut" style="font-size:14.5px">${esc(n[2])}</span>`:''}</span><span class="tag">${esc(n[0])}</span></li>`).join('')}</ul></div></div>
+  <div class="note">বারবার আসা প্রশ্নের তালিকা প্রকৃত প্রশ্নপত্র থেকে। শেষ মুহূর্তের তথ্য পাঠ্যবই ও সরকারি সূত্রের প্রচলিত তথ্য। সাম্প্রতিক ঘটনা সংবাদমাধ্যম থেকে যাচাই করা; পরীক্ষার আগের সপ্তাহে আরেকবার মিলিয়ে নিন।</div>`;
+  const rl=document.getElementById('rl');
+  const draw=()=>{rl.innerHTML=LAST[rstate.sub].map((f,i)=>{const k=rstate.sub+'|'+i;return `<li><label><input type="checkbox" data-k="${esc(k)}" ${rstate.done[k]?'checked':''}> <span>${esc(f)}</span></label></li>`}).join('');};
+  draw();
+  document.getElementById('rs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rstate.sub=b.dataset.s;document.querySelectorAll('#rs button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+  rl.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;rstate.done[k]=e.target.checked;try{localStorage.setItem('bcs-rev-done',JSON.stringify(rstate.done))}catch(_){} const d=Object.values(rstate.done).filter(Boolean).length;document.getElementById('rdone').textContent=bn(d)+' / '+bn(allN);});
+}
+
 function route(){
   const id=location.hash.slice(1)||'home';
   const s=S.find(x=>x.id===id);
@@ -907,6 +1017,7 @@ function route(){
   else if(id==='topics'||id.startsWith('topics-')){topics(id.slice(7));pills('topics');document.title='গুরুত্বপূর্ণ টপিক · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='lit'){lit();pills('lit');document.title='সাহিত্য: কোনটা কতবার · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='memo'){memo();pills('memo');document.title='মনে রাখার কৌশল · বিসিএস প্রিলি অ্যানালিটিক্স';}
+  else if(id==='rev'){rev();pills('rev');document.title='প্রিলি রিভিশন · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='deep'){deep();pills('deep');document.title='বিশেষ বিশ্লেষণ · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else{home();pills('home');document.title='বিসিএস প্রিলি অ্যানালিটিক্স';}
   window.scrollTo(0,0);
