@@ -7,13 +7,14 @@ A Bangla static website for BCS preparation: topic analysis of the 35th–50th B
 - `#focus` – what to study first
 - `#deep` – special analyses
 - `#topics` – most important topics per subject, prelim list + written term cards (`#topics-bangla`, `#topics-english`, `#topics-bdaffairs`, `#topics-intl`, `#topics-geo`, `#topics-science`, `#topics-ict`, `#topics-math`, `#topics-ethics`)
+- `#lit` – Bangla and English literature: question counts by author, era and exam (35th–50th), counted question by question
 - `#<subject>` – detail page per subject
 
 ## Data notes
 - 50th BCS prelim questions and their type split are real (from Prothom Alo's published solution).
-- Topic counts for older exams and the ★ priority marks are estimates, not a paper-by-paper count.
+- Literature counts on `#lit` are real counts of the published 35th–50th prelim questions; the author/era grouping is ours.
+- Other topic counts for older exams and the ★ priority marks are estimates, not a paper-by-paper count.
 - Recent facts (dates, latest decisions) should be checked before the exam.
-- Format inspiration: Ziad Bin Hashem's Facebook posts (facebook.com/avant.garde.ziad). All text here is original.
 
 ## Publish on GitHub Pages
 1. Create a repository and push these files (`index.html`, `.nojekyll`, `README.md`).

@@ -138,6 +138,8 @@ input[type=search]{font:inherit;font-size:16px;padding:9px 14px;border:1px solid
 .term dt{color:var(--teal);font-weight:600;padding-right:8px}
 .term dl>*:nth-last-child(-n+2){border-bottom:0}
 @media print{.top,.filters,#tq,footer,.pn{display:none}.term{break-inside:avoid;box-shadow:none}}
+.hmt td.hm{text-align:center;min-width:2.4em;border-radius:4px}
+.hmt td:first-child{white-space:nowrap}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
 footer a{color:var(--teal)}
 @media(max-width:860px){.hero,.band,.two{grid-template-columns:minmax(0,1fr)}}
@@ -149,7 +151,6 @@ footer a{color:var(--teal)}
 <main><div class="wrap" id="app" aria-live="polite"></div></main>
 <footer><div class="wrap">
 <p><b>কোনটা প্রকৃত, কোনটা আনুমানিক।</b> প্রকৃত: পরীক্ষার তালিকা, নম্বর বণ্টন, ৫০তম প্রিলির প্রতিটি প্রশ্ন ও তার ধরন (<a href="https://www.prothomalo.com/chakri/chakri-suggestion/tdamfeskva">প্রথম আলোর ২০০ প্রশ্নের সমাধান</a> থেকে; বিষয় ও ধরনে ভাগ আমাদের করা)। আনুমানিক: ৩৫–৪৭তমের প্রশ্নের ধরন, ১২টি প্রিলির টপিকভিত্তিক সংখ্যা আর "বারবার আসা তথ্য" তালিকা। নম্বর বণ্টন: <a href="https://en.prothomalo.com/youth/employment/lr0bgxb7cr">প্রথম আলো</a>।</p>
-<p>বিশ্লেষণের ধরন ও বিষয়বস্তুর অনুপ্রেরণা: <a href="https://www.facebook.com/avant.garde.ziad/">Ziad Bin Hashem-এর ফেসবুক পোস্ট</a>। এই সাইটের সব লেখা ও তালিকা নিজস্ব।</p>
 </div></footer>
 <script>
 {
@@ -311,7 +312,7 @@ const app=document.getElementById('app');
 const state={};
 
 function pills(cur){
-  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const a=document.querySelector('.pills a[aria-current]'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 
@@ -399,7 +400,7 @@ function detail(s){
     <div class="card"><ol class="qs" id="ql"></ol><p class="empty" id="qe" hidden>কিছু পাওয়া যায়নি।</p>
     <div class="src">প্রশ্ন সংক্ষেপে, প্রথম আলোর প্রকাশিত সমাধান থেকে। কয়েকটি উত্তর নিয়ে সমাধানেই সংশয় আছে।</div></div></div>
 
-  <div class="note" style="border-color:var(--teal)"><a href="#topics-${s.id}" style="color:var(--teal);font-weight:600">${esc(s.short)}-এর গুরুত্বপূর্ণ টপিক, প্রিলি + লিখিত →</a></div>
+  <div class="note" style="border-color:var(--teal)"><a href="#topics-${s.id}" style="color:var(--teal);font-weight:600">${esc(s.short)}-এর গুরুত্বপূর্ণ টপিক, প্রিলি + লিখিত →</a></div>${s.id==='bangla'||s.id==='english'?`<div class="note" style="border-color:var(--red)"><a href="#lit" style="color:var(--teal);font-weight:600">সাহিত্যের কোন লেখক থেকে কতটি প্রশ্ন এসেছে, প্রতিটি প্রশ্ন গুনে →</a></div>`:''}
   <div class="pn"><a class="card" href="#${prev.id}"><small>← আগের বিষয়</small><b>${esc(prev.short)}</b></a><a class="card" href="#${next.id}"><small>পরের বিষয় →</small><b>${esc(next.short)}</b></a></div>`;
 
   const st=state[s.id]||(state[s.id]={a:'সব',q:'',h:false});
@@ -707,8 +708,7 @@ function topics(sid){
     </div>
   </div>
   <div id="tbody"></div>
-  <div class="note">★ চিহ্ন আমাদের আনুমানিক গুরুত্ব: ৩৫–৫০তম প্রিলির আনুমানিক প্রশ্নসংখ্যা আর লিখিতের প্রচলিত প্রশ্নধারা দেখে দেওয়া, প্রশ্ন গুনে নয়। সাম্প্রতিক তথ্য (তারিখ, সংখ্যা, সর্বশেষ সিদ্ধান্ত) পরীক্ষার আগে পত্রিকা বা সরকারি সূত্রে মিলিয়ে নিন। লিখিতের নম্বর বণ্টন পিএসসির সর্বশেষ সিলেবাসে দেখে নিন।</div>
-  <div class="src">ধরনের অনুপ্রেরণা: <a href="https://www.facebook.com/avant.garde.ziad/">Ziad Bin Hashem-এর "টার্ম" কার্ড পোস্ট</a> (টার্ম, মানে, তথ্য, কোন প্রশ্নে লিখবেন)। তালিকা ও লেখা এই সাইটের নিজস্ব।</div>`;
+  <div class="note">★ চিহ্ন আমাদের আনুমানিক গুরুত্ব: ৩৫–৫০তম প্রিলির আনুমানিক প্রশ্নসংখ্যা আর লিখিতের প্রচলিত প্রশ্নধারা দেখে দেওয়া, প্রশ্ন গুনে নয়। সাম্প্রতিক তথ্য (তারিখ, সংখ্যা, সর্বশেষ সিদ্ধান্ত) পরীক্ষার আগে পত্রিকা বা সরকারি সূত্রে মিলিয়ে নিন। লিখিতের নম্বর বণ্টন পিএসসির সর্বশেষ সিলেবাসে দেখে নিন।</div>`;
   const body=document.getElementById('tbody');
   const draw=()=>{
     const q=tstate.q.trim().toLowerCase(), m=tstate.mode;
@@ -727,12 +727,73 @@ function topics(sid){
   document.getElementById('tq').addEventListener('input',e=>{tstate.q=e.target.value;draw();});
 }
 
+// ===== সাহিত্য বিশ্লেষণ: প্রতিটি প্রশ্ন গুনে =====
+const LIT={"bn": {"৩৫তম": [["P", "চর্যাপদ"], ["P", "চর্যাপদ"], ["M", "মধ্যযুগ-অন্যান্য"], ["M", "আলাওল-আরাকান"], ["M", "মঙ্গলকাব্য"], ["U", "পত্রপত্রিকা"], ["U", "বিদ্যাসাগর"], ["B", "রবীন্দ্রনাথ"], ["B", "অন্যান্য"], ["U", "মধুসূদন"], ["U", "বঙ্কিম"], ["B", "রবীন্দ্রনাথ"], ["D", "মুক্তিযুদ্ধ"], ["D", "অন্যান্য"], ["D", "অন্যান্য"], ["D", "হুমায়ুন-আজাদ"], ["D", "মুক্তিযুদ্ধ"]], "৩৬তম": [["B", "নজরুল"], ["B", "পত্রপত্রিকা"], ["D", "মুক্তিযুদ্ধ"], ["B", "জসীমউদ্‌দীন"], ["M", "বৈষ্ণব"], ["D", "মুনীর-চৌধুরী"], ["B", "অন্যান্য"], ["U", "মীর-মশাররফ"], ["M", "মঙ্গলকাব্য"], ["M", "আলাওল-আরাকান"], ["M", "লোকসাহিত্য-পুথি"], ["U", "ফোর্ট-উইলিয়াম"], ["U", "পত্রপত্রিকা"], ["U", "পত্রপত্রিকা"], ["B", "অন্যান্য"], ["B", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["B", "নজরুল"], ["U", "মধুসূদন"], ["B", "রবীন্দ্রনাথ"], ["D", "অন্যান্য"], ["D", "অন্যান্য"]], "৩৭তম": [["B", "অন্যান্য"], ["D", "ভাষা-আন্দোলন"], ["D", "সেলিম-আল-দীন"], ["M", "বৈষ্ণব"], ["P", "চর্যাপদ"], ["M", "লোকসাহিত্য-পুথি"], ["U", "অন্যান্য"], ["D", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["D", "শামসুর-রাহমান"], ["P", "চর্যাপদ"], ["M", "মধ্যযুগ-অন্যান্য"], ["M", "মধ্যযুগ-অন্যান্য"], ["D", "হুমায়ুন-আজাদ"], ["B", "নজরুল"], ["U", "অন্যান্য"], ["M", "মধ্যযুগ-অন্যান্য"], ["B", "পত্রপত্রিকা"], ["B", "রবীন্দ্রনাথ"], ["B", "অন্যান্য"]], "৩৮তম": [["B", "অন্যান্য"], ["D", "শামসুর-রাহমান"], ["M", "লোকসাহিত্য-পুথি"], ["B", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["U", "দীনবন্ধু"], ["B", "নজরুল"], ["B", "জসীমউদ্‌দীন"], ["U", "মধুসূদন"], ["B", "পত্রপত্রিকা"], ["U", "ফোর্ট-উইলিয়াম"], ["B", "রবীন্দ্রনাথ"], ["D", "মুনীর-চৌধুরী"], ["B", "ছদ্মনাম"], ["M", "শ্রীকৃষ্ণকীর্তন"], ["P", "চর্যাপদ"], ["M", "আলাওল-আরাকান"], ["M", "লোকসাহিত্য-পুথি"], ["M", "বৈষ্ণব"], ["U", "বিদ্যাসাগর"]], "৪০তম": [["U", "বঙ্কিম"], ["B", "রবীন্দ্রনাথ"], ["D", "মুক্তিযুদ্ধ"], ["D", "অন্যান্য"], ["U", "পত্রপত্রিকা"], ["B", "রবীন্দ্রনাথ"], ["U", "দীনবন্ধু"], ["B", "অন্যান্য"], ["P", "চর্যাপদ"], ["P", "চর্যাপদ"], ["M", "বৈষ্ণব"], ["M", "বৈষ্ণব"], ["B", "জসীমউদ্‌দীন"], ["B", "শরৎচন্দ্র"], ["U", "অন্যান্য"], ["B", "নজরুল"], ["D", "অন্যান্য"], ["D", "ভাষা-আন্দোলন"]], "৪১তম": [["B", "রবীন্দ্রনাথ"], ["D", "অন্যান্য"], ["D", "ছদ্মনাম"], ["D", "অন্যান্য"], ["D", "ভাষা-আন্দোলন"], ["M", "লোকসাহিত্য-পুথি"], ["B", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["U", "অন্যান্য"], ["D", "অন্যান্য"], ["D", "হুমায়ুন-আজাদ"], ["D", "মুক্তিযুদ্ধ"], ["D", "অন্যান্য"], ["B", "নজরুল"], ["D", "মুক্তিযুদ্ধ"], ["U", "পত্রপত্রিকা"], ["M", "বৈষ্ণব"], ["P", "চর্যাপদ"], ["D", "আখতারুজ্জামান-ইলিয়াস"]], "৪৩তম": [["B", "অন্যান্য"], ["B", "নজরুল"], ["M", "মঙ্গলকাব্য"], ["M", "শ্রীকৃষ্ণকীর্তন"], ["M", "বৈষ্ণব"], ["U", "বঙ্কিম"], ["B", "রবীন্দ্রনাথ"], ["B", "রবীন্দ্রনাথ"], ["U", "অন্যান্য"], ["M", "মঙ্গলকাব্য"], ["B", "নজরুল"], ["B", "পত্রপত্রিকা"], ["B", "অন্যান্য"], ["D", "অন্যান্য"], ["D", "মুক্তিযুদ্ধ"], ["D", "সৈয়দ-ওয়ালীউল্লাহ"], ["U", "মীর-মশাররফ"], ["D", "সৈয়দ-ওয়ালীউল্লাহ"], ["B", "রবীন্দ্রনাথ"]], "৪৪তম": [["P", "চর্যাপদ"], ["P", "অন্যান্য"], ["M", "বৈষ্ণব"], ["U", "অন্যান্য"], ["M", "মধ্যযুগ-অন্যান্য"], ["U", "বিদ্যাসাগর"], ["U", "বিদ্যাসাগর"], ["U", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["B", "অন্যান্য"], ["U", "মীর-মশাররফ"], ["B", "রবীন্দ্রনাথ"], ["B", "অন্যান্য"], ["B", "নজরুল"], ["B", "অন্যান্য"], ["D", "আখতারুজ্জামান-ইলিয়াস"], ["U", "মধুসূদন"], ["D", "শামসুর-রাহমান"], ["D", "মুক্তিযুদ্ধ"]], "৪৫তম": [["B", "রবীন্দ্রনাথ"], ["P", "চর্যাপদ"], ["D", "অন্যান্য"], ["D", "ছদ্মনাম"], ["U", "বঙ্কিম"], ["U", "অন্যান্য"], ["D", "অন্যান্য"], ["M", "মঙ্গলকাব্য"], ["B", "অন্যান্য"], ["M", "আলাওল-আরাকান"], ["P", "চর্যাপদ"], ["D", "মুক্তিযুদ্ধ"], ["D", "অন্যান্য"], ["U", "বিদ্যাসাগর"], ["B", "অন্যান্য"], ["D", "অন্যান্য"], ["B", "অন্যান্য"], ["B", "পত্রপত্রিকা"]], "৪৬তম": [["P", "চর্যাপদ"], ["M", "মধ্যযুগ-অন্যান্য"], ["M", "শ্রীকৃষ্ণকীর্তন"], ["M", "মধ্যযুগ-অন্যান্য"], ["M", "আলাওল-আরাকান"], ["M", "লোকসাহিত্য-পুথি"], ["U", "ফোর্ট-উইলিয়াম"], ["U", "বিদ্যাসাগর"], ["U", "অন্যান্য"], ["U", "বঙ্কিম"], ["U", "দীনবন্ধু"], ["B", "রবীন্দ্রনাথ"], ["U", "অন্যান্য"], ["B", "অন্যান্য"], ["B", "নজরুল"], ["D", "শামসুর-রাহমান"], ["D", "সেলিম-আল-দীন"], ["D", "অন্যান্য"], ["D", "অন্যান্য"], ["D", "ভাষা-আন্দোলন"]], "৪৭তম": [["P", "চর্যাপদ"], ["M", "শ্রীকৃষ্ণকীর্তন"], ["U", "অন্যান্য"], ["U", "অন্যান্য"], ["B", "নজরুল"], ["B", "জসীমউদ্‌দীন"], ["M", "বৈষ্ণব"], ["U", "ফোর্ট-উইলিয়াম"], ["B", "অন্যান্য"], ["M", "মঙ্গলকাব্য"], ["M", "আলাওল-আরাকান"], ["B", "অন্যান্য"], ["D", "সৈয়দ-ওয়ালীউল্লাহ"], ["D", "ভাষা-আন্দোলন"], ["D", "অন্যান্য"], ["B", "রবীন্দ্রনাথ"], ["U", "মীর-মশাররফ"], ["B", "জীবনানন্দ"], ["U", "বঙ্কিম"]], "৫০তম": [["P", "চর্যাপদ"], ["B", "অন্যান্য"], ["B", "অন্যান্য"], ["D", "মুক্তিযুদ্ধ"], ["B", "নজরুল"], ["B", "জসীমউদ্‌দীন"], ["M", "লোকসাহিত্য-পুথি"], ["M", "লোকসাহিত্য-পুথি"], ["M", "লোকসাহিত্য-পুথি"], ["B", "অন্যান্য"], ["D", "ছদ্মনাম"], ["M", "লোকসাহিত্য-পুথি"], ["B", "পত্রপত্রিকা"]]}, "en": {"৩৫তম": [["O", "Wordsworth"], ["M", "other"], ["M", "Shaw"], ["S", "Shakespeare"], ["M", "Yeats"], ["M", "other"], ["R", "Marlowe"], ["S", "Shakespeare"], ["T", "Terms"], ["V", "other"], ["A", "other"]], "৩৬তম": [["V", "Dickens"], ["E", "other"], ["S", "Shakespeare"], ["O", "Wordsworth"], ["V", "Hardy"], ["S", "Shakespeare"], ["O", "Wordsworth"], ["S", "Shakespeare"], ["M", "Shaw"], ["O", "Coleridge"], ["T", "Terms"], ["V", "Dickens"], ["O", "Wordsworth"], ["O", "Wordsworth"], ["M", "Forster"], ["M", "Yeats"], ["M", "Yeats"]], "৩৭তম": [["M", "Eliot"], ["S", "Shakespeare"], ["E", "other"], ["R", "other"], ["S", "Shakespeare"], ["T", "Terms"], ["T", "Terms"], ["T", "Terms"], ["O", "Coleridge"], ["V", "other"], ["S", "Shakespeare"], ["O", "Shelley"], ["T", "Terms"], ["T", "Terms"], ["A", "Hemingway"]], "৩৮তম": [["T", "Terms"], ["O", "Coleridge"], ["R", "Donne"], ["R", "Milton"], ["T", "Terms"], ["E", "Pope"], ["R", "other"], ["W", "other"], ["T", "Terms"], ["M", "Shaw"], ["E", "Swift"]], "৪০তম": [["R", "Marlowe"], ["S", "Shakespeare"], ["O", "Byron"], ["V", "other"], ["M", "other"], ["W", "other"], ["S", "Shakespeare"], ["O", "Keats"], ["V", "Brontë"], ["V", "Tennyson"], ["R", "Donne"], ["E", "Pope"], ["A", "other"], ["S", "Shakespeare"]], "৪১তম": [["S", "Shakespeare"], ["V", "Tennyson"], ["O", "other"], ["S", "Shakespeare"], ["M", "Forster"], ["S", "Shakespeare"], ["V", "other"], ["V", "Dickens"], ["M", "other"], ["M", "other"], ["M", "other"], ["R", "Marlowe"], ["M", "Shaw"], ["M", "Eliot"], ["M", "other"]], "৪৩তম": [["S", "Shakespeare"], ["S", "Shakespeare"], ["M", "Yeats"], ["M", "Eliot"], ["E", "other"], ["S", "Shakespeare"], ["M", "Shaw"], ["E", "other"], ["A", "other"], ["O", "Coleridge"], ["R", "Milton"], ["O", "Shelley"], ["M", "other"], ["E", "Pope"], ["R", "other"]], "৪৪তম": [["V", "other"], ["M", "other"], ["R", "other"], ["O", "other"], ["O", "Byron"], ["V", "Tennyson"], ["O", "Shelley"], ["V", "Hardy"], ["S", "Shakespeare"]], "৪৫তম": [["E", "other"], ["R", "Milton"], ["M", "other"], ["M", "Yeats"], ["O", "Keats"], ["W", "other"], ["W", "other"], ["O", "Shelley"], ["A", "other"], ["O", "Shelley"], ["A", "other"], ["S", "Shakespeare"], ["V", "Brontë"], ["O", "Wordsworth"], ["O", "other"], ["S", "Shakespeare"]], "৪৬তম": [["V", "Dickens"], ["S", "Shakespeare"], ["E", "other"], ["T", "Terms"], ["S", "Shakespeare"], ["O", "other"], ["A", "Hemingway"], ["E", "Swift"], ["T", "Terms"], ["W", "other"]], "৪৭তম": [["R", "Donne"], ["M", "other"], ["S", "Shakespeare"], ["V", "other"], ["M", "Eliot"], ["O", "Shelley"], ["M", "other"], ["A", "other"], ["S", "Shakespeare"], ["V", "Tennyson"], ["R", "Milton"], ["M", "other"], ["O", "Byron"], ["M", "other"], ["M", "other"]], "৫০তম": [["V", "other"], ["R", "Milton"], ["V", "Brontë"], ["M", "Forster"], ["M", "other"], ["S", "Shakespeare"], ["V", "other"], ["O", "Coleridge"], ["E", "Swift"], ["O", "other"], ["S", "Shakespeare"], ["O", "Wordsworth"]]}};
+const LITX={
+ bn:{name:'বাংলা সাহিত্য',eras:[['P','প্রাচীন যুগ (চর্যাপদ)'],['M','মধ্যযুগ'],['U','উনিশ শতক: আধুনিক যুগের সূচনা'],['B','বিশ শতক (১৯৪৭-এর আগে)'],['D','১৯৪৭-পরবর্তী ও বাংলাদেশ পর্ব']],
+  other:'অন্যান্য',lab:x=>x.replace(/-/g,' ')},
+ en:{name:'ইংরেজি সাহিত্য',eras:[['R','Renaissance ও ১৭শ শতক'],['S','Shakespeare'],['E','Restoration ও ১৮শ শতক'],['O','Romantic'],['V','Victorian'],['M','Modern (২০শ শতক)'],['A','American'],['W','অন্যান্য দেশের সাহিত্য'],['T','Literary terms ও যুগ']],
+  other:'other',lab:x=>x==='other'?'অন্যান্য লেখক':x==='Terms'?'Literary terms':x}
+};
+const lstate={k:'bn'};
+function lit(){
+  const k=lstate.k, X=LITX[k], D=LIT[k], ex=Object.keys(D);
+  const all=ex.flatMap(e=>D[e].map(q=>({e,era:q[0],b:q[1]})));
+  const N=all.length;
+  const eraC=X.eras.map(([c,l])=>({c,l,n:all.filter(q=>q.era===c).length}));
+  const bk={};all.forEach(q=>{(bk[q.b]||(bk[q.b]={b:q.b,n:0,per:{}})).n++;bk[q.b].per[q.e]=(bk[q.b].per[q.e]||0)+1;});
+  const named=Object.values(bk).filter(x=>x.b!==X.other).sort((a,b)=>b.n-a.n||Object.keys(b.per).length-Object.keys(a.per).length);
+  const oth=bk[X.other]?bk[X.other].n:0;
+  const mx=named[0].n, emx=Math.max(...eraC.map(x=>x.n));
+  const per=ex.map(e=>D[e].length);
+  const cell=n=>n?`<td class="n hm" style="background:color-mix(in srgb,var(--teal) ${Math.min(100,n*28)}%,transparent);${n>=3?'color:#fff;':''}">${bn(n)}</td>`:'<td class="n hm"></td>';
+  app.innerHTML=`
+  <div class="band">
+    <div><div class="eyebrow">৩৫তম–৫০তম সাধারণ বিসিএস প্রিলি · ১২টি পরীক্ষা</div>
+      <h1>সাহিত্যে <span class="hi">কোন লেখক ও যুগ থেকে কতটি প্রশ্ন</span></h1>
+      <p>প্রতিটি প্রশ্ন আলাদা করে গুনে, লেখক বা বিষয় আর যুগ অনুযায়ী সাজানো। এখানকার সংখ্যা আনুমানিক নয়।</p></div>
+    <div class="kp">
+      <div><b>${bn(ex.length)}</b><span>প্রশ্নপত্র</span></div>
+      <div><b>${bn(N)}</b><span>${X.name}ের প্রশ্ন গোনা হয়েছে</span></div>
+      <div><b>${bn(Math.round(N/ex.length))}</b><span>গড়ে প্রতি বিসিএসে</span></div>
+      <div><b>${esc(X.lab(named[0].b))}</b><span>সবচেয়ে বেশি: ${bn(named[0].n)}টি প্রশ্ন</span></div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:22px"><div class="filters" id="lk" role="group" aria-label="সাহিত্য বেছে নিন">${Object.entries(LITX).map(([c,x])=>`<button type="button" data-k="${c}" aria-pressed="${c===k}">${x.name}</button>`).join('')}</div></div>
+
+  <div class="two">
+    <div class="card"><h3>যুগ অনুযায়ী প্রশ্ন</h3><div class="bars">
+      ${eraC.map(x=>`<div class="br"><span class="t">${esc(x.l)}<em>${bn(pct(x.n,N))}% · প্রতি বিসিএসে গড়ে ${bn((x.n/ex.length).toFixed(1))}টি</em></span><span class="bt"><i style="width:${x.n/emx*100}%"></i></span><span class="v">${bn(x.n)}</span></div>`).join('')}
+    </div></div>
+    <div class="card"><h3>প্রতিটি বিসিএসে কতটি প্রশ্ন</h3><div class="bars">
+      ${ex.map((e,i)=>{const c=X.eras.map(([cc])=>D[e].filter(q=>q[0]===cc).length);return `<div class="tr" style="grid-template-columns:4.5em minmax(0,1fr) 2.4em"><span><b>${e}</b></span><span class="stk">${c.map((n,j)=>n?`<i style="width:${n/per[i]*100}%;background:${ERA_COL[j]}" title="${esc(X.eras[j][1])}: ${bn(n)}"></i>`:'').join('')}</span><span class="pc">${bn(per[i])}</span></div>`}).join('')}
+    </div><div class="lg">${X.eras.map(([c,l],j)=>`<span><i class="sw" style="background:${ERA_COL[j]}"></i>${esc(l)}</span>`).join('')}</div></div>
+  </div>
+
+  <div class="sec"><div class="sech"><h2>লেখক ও টপিক: কতটি প্রশ্ন, কয়টি বিসিএসে</h2><span class="mut">বেশি থেকে কম</span></div>
+    <div class="card"><div class="bars">
+      ${named.map(x=>{const m=Object.keys(x.per).length;return `<div class="br"><span class="t">${esc(X.lab(x.b))}<em>${bn(ex.length)}টির মধ্যে ${bn(m)}টি বিসিএসে এসেছে${m>=ex.length-2?' · প্রায় প্রতিবার':''}</em></span><span class="bt"><i style="width:${x.n/mx*100}%"></i></span><span class="v">${bn(x.n)}</span></div>`}).join('')}
+    </div><div class="src">"${esc(X.lab(X.other))}" (${bn(oth)}টি প্রশ্ন) তালিকায় নেই: যেসব লেখক বা বিষয় থেকে এক-দুটির বেশি প্রশ্ন আসেনি, সেগুলো এখানে।</div></div></div>
+
+  <div class="sec"><div class="sech"><h2>কোন বিসিএসে কোন টপিক থেকে কতটি</h2><span class="mut">ঘর যত গাঢ়, প্রশ্ন তত বেশি</span></div>
+    <div class="card scroll"><table class="cmp hmt"><thead><tr><th>লেখক / টপিক</th>${ex.map(e=>`<th class="n">${e.replace('তম','')}</th>`).join('')}<th class="n">মোট</th></tr></thead><tbody>
+      ${named.map(x=>`<tr><td>${esc(X.lab(x.b))}</td>${ex.map(e=>cell(x.per[e]||0)).join('')}<td class="n"><b>${bn(x.n)}</b></td></tr>`).join('')}
+      <tr><td class="mut">${esc(X.lab(X.other))}</td>${ex.map(e=>`<td class="n mut">${bn((bk[X.other]&&bk[X.other].per[e])||0)}</td>`).join('')}<td class="n mut">${bn(oth)}</td></tr>
+      <tr><td><b>মোট</b></td>${per.map(n=>`<td class="n"><b>${bn(n)}</b></td>`).join('')}<td class="n"><b>${bn(N)}</b></td></tr>
+    </tbody></table></div></div>
+
+  <div class="note">কীভাবে গোনা হয়েছে: ৩৫তম–৪৭তমের প্রশ্ন প্রকাশিত প্রশ্নপত্র থেকে (livemcq.com-এর প্রশ্নব্যাংক), ৫০তমের প্রশ্ন প্রথম আলোর সমাধান থেকে। সাহিত্যের প্রশ্নই শুধু গোনা হয়েছে; ব্যাকরণ, বাগধারা, শব্দার্থ বাদ। কোন প্রশ্ন কোন লেখক বা যুগে পড়বে, সেই ভাগ আমাদের; দুই লেখকের তুলনা করা প্রশ্ন একজনের ঘরে গেছে। বাতিল প্রশ্ন আর সীমানায় থাকা কয়েকটি প্রশ্ন বাদ দেওয়া হয়েছে, তাই কোনো বিসিএসে মোট সংখ্যা এক-দুটি কম-বেশি হতে পারে। প্রশ্ন গোনা হয়েছে, উত্তর মেলানো হয়নি।</div>`;
+  document.getElementById('lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lstate.k=b.dataset.k;lit();});
+}
+const ERA_COL=['#c9452f','#d39b32','#1f4f5b','#5f9aa8','#8a6fb0','#3f7d4e','#b5677d','#7a8a8c','#cdd6d6'];
+
 function route(){
   const id=location.hash.slice(1)||'home';
   const s=S.find(x=>x.id===id);
   if(s){detail(s);pills(s.id);document.title=s.short+' · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='focus'){focus();pills('focus');document.title='কী আগে পড়বেন · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='topics'||id.startsWith('topics-')){topics(id.slice(7));pills('topics');document.title='গুরুত্বপূর্ণ টপিক · বিসিএস প্রিলি অ্যানালিটিক্স';}
+  else if(id==='lit'){lit();pills('lit');document.title='সাহিত্য: কোনটা কতবার · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='deep'){deep();pills('deep');document.title='বিশেষ বিশ্লেষণ · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else{home();pills('home');document.title='বিসিএস প্রিলি অ্যানালিটিক্স';}
   window.scrollTo(0,0);
