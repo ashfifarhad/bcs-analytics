@@ -159,6 +159,20 @@ input[type=search]{font:inherit;font-size:16px;padding:9px 14px;border:1px solid
 .chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
 .chk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--teal)}
 .chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.spells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:14px;margin-top:22px}
+.sp{background:light-dark(#f7f5ef,#1b2427);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.sph{display:flex;gap:14px;align-items:center}
+.big1{font-size:56px;line-height:.9;color:var(--teal)}
+.sph h3{font-size:24px}
+.rulebox{background:#1d2426;color:#fff;padding:12px 14px;border-radius:4px;font-size:15.5px;line-height:1.5}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.wgrid span{padding:8px 4px;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
+.wgrid em{font-style:normal;color:var(--teal)}
+.wgrid.big{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.quiz{background:var(--sf);border-radius:8px;padding:12px 14px;font-size:15px}
+.quiz button:disabled{cursor:default;opacity:.75}.quiz button[aria-pressed=true]{opacity:1}
+.qr{margin:8px 0 0}
+@media(max-width:560px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
 footer a{color:var(--teal)}
 @media(max-width:860px){.hero,.band,.two{grid-template-columns:minmax(0,1fr)}}
@@ -331,7 +345,7 @@ const app=document.getElementById('app');
 const state={};
 
 function pills(cur){
-  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],['memo','মনে রাখার কৌশল'],['rev','প্রিলি রিভিশন'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],['memo','মনে রাখার কৌশল'],['rev','প্রিলি রিভিশন'],['spell','বানানের নিয়ম'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const a=document.querySelector('.pills a[aria-current]'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 
@@ -1009,6 +1023,51 @@ function rev(){
   rl.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;rstate.done[k]=e.target.checked;try{localStorage.setItem('bcs-rev-done',JSON.stringify(rstate.done))}catch(_){} const d=Object.values(rstate.done).filter(Boolean).length;document.getElementById('rdone').textContent=bn(d)+' / '+bn(allN);});
 }
 
+// ===== প্রমিত বানানের নিয়ম =====
+// {q: প্রশ্নের মতো শিরোনাম, r: নিয়ম, w: [[শব্দ, রঙ করার অংশ]], x: ব্যতিক্রম/সাবধান, t: [প্রশ্ন, [বিকল্প], সঠিক সূচক]}
+const SPELL=[
+ {q:'ত্ব, না ত্ত?',r:'মূল শব্দের শেষে ৎ থাকলে, আর পরে -তা যোগ হলে ত্ত (সৎ + তা = সত্তা)। ৎ নেই, আর প্রত্যয় -ত্ব হলে ত্ব (মহৎ + ত্ব = মহত্ত্ব; গুরু + ত্ব = গুরুত্ব)।',w:[['গুরুত্ব','ত্ব'],['দায়িত্ব','ত্ব'],['নেতৃত্ব','ত্ব'],['স্বত্ব','ত্ব'],['সত্তা','ত্তা'],['মহত্ত্ব','ত্ত্ব'],['উত্তর','ত্ত'],['উত্তম','ত্ত']],x:'মহৎ-এ ৎ আছে, তাই মহত্ত্ব-এ ত্ত আর ত্ব দুটোই আসে।',t:['কোন বানানটি শুদ্ধ?',['মহত্ব','মহত্ত্ব','মহত্তব','মহতত্ব'],1]},
+ {q:'স্ক, না ষ্ক?',r:'বিসর্গের আগে অ বা আ থাকলে বিসর্গ স হয় (নমঃ + কার = নমস্কার)। আগে ই বা উ থাকলে বিসর্গ ষ হয় (নিঃ + কাম = নিষ্কাম)।',w:[['নমস্কার','স্ক'],['পুরস্কার','স্ক'],['তিরস্কার','স্ক'],['বৃহস্পতি','স্প'],['নিষ্কাম','ষ্ক'],['দুষ্কর','ষ্ক'],['আবিষ্কার','ষ্ক'],['পরিষ্কার','ষ্ক']],x:'নিয়মটা উপসর্গের শেষ স্বর দেখে: পুরঃ (অ) → স, আবিঃ (ই) → ষ।',t:['কোন জোড়াটি দুটোই শুদ্ধ?',['পুরষ্কার, আবিস্কার','পুরস্কার, আবিষ্কার','পুরস্কার, আবিস্কার','পুরষ্কার, আবিষ্কার'],1]},
+ {q:'রেফের পরে দ্বিত্ব?',r:'রেফ (র্) এর পরে ব্যঞ্জনবর্ণ দুবার লেখা হয় না।',w:[['কার্য','র্য'],['সূর্য','র্য'],['ধর্ম','র্ম'],['কার্তিক','র্ত'],['অর্জন','র্জ'],['পূর্ব','র্ব'],['চর্চা','র্চ'],['বার্তা','র্ত']],x:'পুরোনো বইয়ে কার্য্য, সূর্য্য দেখা যায়; প্রমিত বানানে এগুলো অশুদ্ধ।',t:['প্রমিত বানান কোনটি?',['কার্য্য','কার্য','কার্জ','কার্যো'],1]},
+ {q:'তৈরি না তৈরী? সরকারি না সরকারী?',r:'তৎসম নয় এমন শব্দে (তদ্ভব, দেশি, বিদেশি, মিশ্র) শুধু ই-কার। জাতি, ভাষা আর বিশেষণবাচক -ই প্রত্যয়েও ই-কার।',w:[['সরকারি','রি'],['তৈরি','রি'],['বাড়ি','ড়ি'],['দাবি','বি'],['বাঙালি','লি'],['ইংরেজি','জি'],['জাপানি','নি'],['আরবি','বি']],x:'তৎসম শব্দে ঈ-কার ঠিক থাকে: নদী, শ্রী, মন্ত্রী, প্রাণী।',t:['কোন শব্দের বানান অশুদ্ধ?',['সরকারি','বাঙালি','তৈরী','দাবি'],2]},
+ {q:'মন্ত্রী থেকে মন্ত্রিসভা',r:'ঈ-কারান্ত শব্দের পরে -ত্ব, -তা, -গণ, -সভা, -বর্গ যোগ হলে ঈ-কার ই-কার হয়ে যায়।',w:[['মন্ত্রিসভা','ন্ত্রি'],['মন্ত্রিত্ব','ন্ত্রি'],['প্রাণিবিদ্যা','ণি'],['সহযোগিতা','গি'],['প্রতিযোগিতা','গি'],['কৃতিত্ব','তি'],['দায়িত্ব','য়ি'],['স্থায়িত্ব','য়ি']],x:'মূল শব্দ আলাদা দাঁড়ালে ঈ-কার থাকে: মন্ত্রী, প্রাণী, সহযোগী।',t:['শুদ্ধ বানান কোনটি?',['মন্ত্রীসভা','মন্ত্রিসভা','মন্ত্রীসাভা','মন্ত্রিশভা'],1]},
+ {q:'অনুস্বার (ং), না ঙ?',r:'শব্দের শেষে অনুস্বার (ং) লিখুন। পরে স্বরধ্বনি দিয়ে শুরু হওয়া প্রত্যয় বা বিভক্তি এলে ং বদলে ঙ হয়।',w:[['বাংলা','ং'],['রং','ং'],['ঢং','ং'],['বাঙালি','ঙা'],['রঙিন','ঙি'],['ঢঙের','ঙে'],['সংগীত','ং'],['সংখ্যা','ং']],x:'বাংলা কিন্তু বাঙালি; রং কিন্তু রঙের।',t:['কোনটি শুদ্ধ?',['বাংগালি','বাঙ্গালী','বাঙালি','বাঙালী'],2]},
+ {q:'ণ কোথায় বসে?',r:'ঋ, র, ষ-এর পরে দন্ত্য ন মূর্ধন্য ণ হয়। ট-বর্গের (ট ঠ ড ঢ) আগে যুক্ত হলেও ণ (কণ্ঠ, ঘণ্টা)। এই নিয়ম শুধু তৎসম শব্দে।',w:[['ঋণ','ণ'],['বর্ণ','ণ'],['কারণ','ণ'],['বিষ্ণু','ষ্ণ'],['কণ্ঠ','ণ্ঠ'],['ঘণ্টা','ণ্ট'],['মরণ','ণ'],['তৃণ','ণ']],x:'বিদেশি শব্দে ণ বসে না: কোরান, গভর্নর, ট্রেন, কর্নার।',t:['কোন বানানটি শুদ্ধ?',['গভর্ণর','গভর্নর','গভরণর','গভরনর'],1]},
+ {q:'বিদেশি শব্দে স না ষ?',r:'বিদেশি শব্দে ষ বসে না। ইংরেজির st, sp-এর জন্য স্ট, স্প।',w:[['স্টেশন','স্ট'],['পোস্ট','স্ট'],['মাস্টার','স্ট'],['স্টার','স্ট'],['স্পিকার','স্প'],['লিস্ট','স্ট'],['জিনিস','স'],['খ্রিস্টান','স্ট']],x:'তৎসম শব্দে ট-এর আগে ষ্ট ঠিক: কষ্ট, স্পষ্ট, প্রতিষ্ঠান।',t:['শুদ্ধ বানান কোনটি?',['ষ্টেশন','স্টেশন','স্টেষন','ষ্টেষণ'],1]},
+ {q:'ঋ-কারের পরে ষ',r:'তৎসম শব্দে ঋ, ঋ-কারের পরে স নয়, ষ বসে।',w:[['কৃষক','ষ'],['বৃষ্টি','ষ্টি'],['দৃষ্টি','ষ্টি'],['তৃষ্ণা','ষ্ণ'],['সৃষ্টি','ষ্টি'],['ঋষি','ষি'],['কৃষ্ণ','ষ্ণ'],['বৃষ','ষ']],x:'',t:['কোন বানান শুদ্ধ?',['দৃস্টি','দ্রিষ্টি','দৃষ্টি','দৃষ্টী'],2]}
+];
+const PROBLEM=['মুহূর্ত','উজ্জ্বল','সমীচীন','দুরবস্থা','শুশ্রূষা','মনীষী','নিরীহ','ভৌগোলিক','স্বায়ত্তশাসন','উৎকর্ষ','পুরস্কার','মুমূর্ষু','ইতিমধ্যে','সমীক্ষা','দুর্নীতি','সূচিপত্র','প্রতিদ্বন্দ্বী','অত্যধিক','বৈচিত্র্য','অদ্যাবধি'];
+function spell(){
+  const hl=(w,p)=>{if(!p)return esc(w);const i=w.indexOf(p);return i<0?esc(w):esc(w.slice(0,i))+'<em>'+esc(p)+'</em>'+esc(w.slice(i+p.length));};
+  app.innerHTML=`
+  <div class="band">
+    <div><div class="eyebrow">প্রমিত বাংলা বানান</div>
+      <h1>বানান মুখস্থ নয়: <span class="hi">${bn(SPELL.length)} নিয়মে ${bn(SPELL.reduce((a,s)=>a+s.w.length,0))} শব্দ</span></h1>
+      <p>প্রতিটি নিয়মের সাথে শব্দের ছক আর একটা ছোট পরীক্ষা। নিয়মটা বুঝলে অচেনা শব্দেও চারটির তিনটি অপশন বাদ দেওয়া যায়।</p></div>
+    <div class="kp">
+      <div><b>${bn(SPELL.length)}</b><span>নিয়ম</span></div>
+      <div><b>${bn(SPELL.length)}</b><span>ছোট পরীক্ষা</span></div>
+      <div><b>${bn(PROBLEM.length)}</b><span>প্রায়ই ভুল হওয়া শব্দ</span></div>
+      <div><b id="sc">০ / ${bn(SPELL.length)}</b><span>আপনার সঠিক উত্তর</span></div>
+    </div>
+  </div>
+  <div class="spells">${SPELL.map((s,i)=>`<article class="sp">
+    <div class="sph"><b class="big1">${bn(i+1)}</b><div><h3>${esc(s.q)}</h3></div></div>
+    <div class="rulebox">${esc(s.r)}</div>
+    <div class="wgrid">${s.w.map(w=>`<span>${hl(w[0],w[1])}</span>`).join('')}</div>
+    ${s.x?`<div class="tip"><b>সাবধান:</b> ${esc(s.x)}</div>`:''}
+    <div class="quiz" data-i="${i}"><b>ছোট পরীক্ষা:</b> ${esc(s.t[0])}<div class="filters" style="margin-top:8px">${s.t[1].map((o,j)=>`<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="qr" aria-live="polite"></p></div>
+  </article>`).join('')}</div>
+  <div class="sec"><div class="sech"><h2>প্রায়ই ভুল হওয়া ${bn(PROBLEM.length)}টি শব্দ</h2><span class="mut">শুদ্ধ রূপ</span></div>
+    <div class="card wgrid big">${PROBLEM.map(w=>`<span>${esc(w)}</span>`).join('')}</div></div>
+  <div class="note">নিয়মগুলো বাংলা একাডেমির প্রমিত বাংলা বানানের নিয়ম অনুসারে। পুরোনো বা ভিন্ন অভিধানে কিছু শব্দের অন্য বানানও চালু আছে; বিসিএসে প্রমিত রূপটাই শুদ্ধ ধরা হয়।</div>`;
+  let score=0;
+  app.querySelectorAll('.quiz').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||q.dataset.done)return;const s=SPELL[+q.dataset.i],j=+b.dataset.j,ok=j===s.t[2];q.dataset.done=1;
+    q.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===s.t[2])x.setAttribute('aria-pressed','true');});
+    q.querySelector('.qr').innerHTML=ok?'<b class="up">ঠিক!</b>':`<b class="dn">হয়নি।</b> সঠিক: ${esc(s.t[1][s.t[2]])}`;
+    if(ok)score++;document.getElementById('sc').textContent=bn(score)+' / '+bn(SPELL.length);}));
+}
+
 function route(){
   const id=location.hash.slice(1)||'home';
   const s=S.find(x=>x.id===id);
@@ -1018,6 +1077,7 @@ function route(){
   else if(id==='lit'){lit();pills('lit');document.title='সাহিত্য: কোনটা কতবার · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='memo'){memo();pills('memo');document.title='মনে রাখার কৌশল · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='rev'){rev();pills('rev');document.title='প্রিলি রিভিশন · বিসিএস প্রিলি অ্যানালিটিক্স';}
+  else if(id==='spell'){spell();pills('spell');document.title='বানানের নিয়ম · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='deep'){deep();pills('deep');document.title='বিশেষ বিশ্লেষণ · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else{home();pills('home');document.title='বিসিএস প্রিলি অ্যানালিটিক্স';}
   window.scrollTo(0,0);
