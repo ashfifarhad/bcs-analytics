@@ -8,6 +8,9 @@ A Bangla static website for BCS preparation: topic analysis of the 35th–50th B
 - `#deep` – special analyses
 - `#topics` – most important topics per subject, prelim list + written term cards (`#topics-bangla`, `#topics-english`, `#topics-bdaffairs`, `#topics-intl`, `#topics-geo`, `#topics-science`, `#topics-ict`, `#topics-math`, `#topics-ethics`)
 - `#lit` – Bangla and English literature: question counts by author, era and exam (35th–50th), counted question by question
+- `#memo` – memory techniques and mind maps (literature, English roots, key terms per subject), with a self-test mode
+- `#rev` – prelim revision: questions repeated across BCS papers, last-minute facts per subject (tick-off list), current affairs 2025–26
+- `#spell` – standard Bangla spelling rules with word grids and a quick test per rule
 - `#<subject>` – detail page per subject
 
 ## Data notes
