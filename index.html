@@ -140,6 +140,20 @@ input[type=search]{font:inherit;font-size:16px;padding:9px 14px;border:1px solid
 @media print{.top,.filters,#tq,footer,.pn{display:none}.term{break-inside:avoid;box-shadow:none}}
 .hmt td.hm{text-align:center;min-width:2.4em;border-radius:4px}
 .hmt td:first-child{white-space:nowrap}
+.mmaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px;margin-top:14px}
+.mm{background:light-dark(#f6f0e3,#1b2427);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:14px}
+.mmrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:0;align-items:center}
+.hub{background:var(--deep);color:#fff;padding:16px 14px;border-radius:4px}
+.hub b{display:block;font-size:22px;line-height:1.15}
+.hub span{display:block;font-size:14px;color:#cfe3e7;margin-top:4px}
+.brs{list-style:none;margin:0 0 0 18px;padding:0 0 0 18px;border-left:3px solid var(--ink);position:relative}
+.brs::before{content:"";position:absolute;left:-39px;top:50%;width:36px;border-top:3px solid var(--ink)}
+.brs li{position:relative;padding:5px 0 5px 4px;font-size:15px;line-height:1.4}
+.brs li::before{content:"";position:absolute;left:-18px;top:16px;width:14px;border-top:3px solid var(--ink)}
+.brs li b{color:var(--red);font-weight:700}
+.tip{background:var(--sf);border-left:4px solid var(--red);border-radius:6px;padding:10px 14px;font-size:15px}
+.tip b{color:var(--red)}
+@media(max-width:560px){.mmrow{grid-template-columns:minmax(0,1fr)}.brs{margin:10px 0 0 10px}.brs::before{display:none}}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
 footer a{color:var(--teal)}
 @media(max-width:860px){.hero,.band,.two{grid-template-columns:minmax(0,1fr)}}
@@ -312,7 +326,7 @@ const app=document.getElementById('app');
 const state={};
 
 function pills(cur){
-  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
+  document.getElementById('pills').innerHTML=[['home','সব বিষয়'],['focus','কী আগে পড়বেন'],['deep','বিশেষ বিশ্লেষণ'],['topics','গুরুত্বপূর্ণ টপিক'],['lit','সাহিত্য: কোনটা কতবার'],['memo','মনে রাখার কৌশল'],...S.map(s=>[s.id,s.short])].map(([id,l])=>`<a href="#${id}"${id===cur?' aria-current="page"':''}>${esc(l)}</a>`).join('');
   const a=document.querySelector('.pills a[aria-current]'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});
 }
 
@@ -787,6 +801,104 @@ function lit(){
 }
 const ERA_COL=['#c9452f','#d39b32','#1f4f5b','#5f9aa8','#8a6fb0','#3f7d4e','#b5677d','#7a8a8c','#cdd6d6'];
 
+// ===== মনে রাখার কৌশল: মাইন্ড ম্যাপ ও মনে রাখার সূত্র =====
+// প্রতিটি ম্যাপ: {h: কেন্দ্র, s: ছোট ব্যাখ্যা, b: [[শাখা, অর্থ/তথ্য]], t: মনে রাখার কৌশল}
+const MEMO=[
+{id:'bnlit',name:'বাংলা সাহিত্য',maps:[
+ {h:'চর্যাপদ',s:'প্রাচীন যুগের একমাত্র নিদর্শন',b:[['আবিষ্কার','১৯০৭, নেপালের রাজদরবার গ্রন্থাগার, হরপ্রসাদ শাস্ত্রী'],['প্রকাশ','১৯১৬, বঙ্গীয় সাহিত্য পরিষদ থেকে'],['পদ','৫১টি (মতান্তরে ৫০), পাওয়া গেছে সাড়ে ৪৬টি'],['কবি','২৪ জন (মতান্তরে ২৩); আদি কবি লুইপা'],['সবচেয়ে বেশি পদ','কাহ্নপা, ১৩টি'],['ভাষা','সন্ধ্যাভাষা: আলো-আঁধারি, দুই অর্থের ভাষা']],t:'সংখ্যাগুলো একসাথে বলুন: "০৭-এ পাওয়া, ১৬-তে ছাপা, সাড়ে ছেচল্লিশ পদ, কাহ্ন তেরো।"'},
+ {h:'মঙ্গলকাব্য',s:'দেবদেবীর মাহাত্ম্যের কাব্য',b:[['মনসামঙ্গল','আদি কবি কানাহরি দত্ত; বিজয়গুপ্ত, নারায়ণদেব, কেতকাদাস'],['চণ্ডীমঙ্গল','আদি কবি মানিক দত্ত; শ্রেষ্ঠ মুকুন্দরাম (কবিকঙ্কণ)'],['অন্নদামঙ্গল','ভারতচন্দ্র রায়গুণাকর, রাজা কৃষ্ণচন্দ্রের সভাকবি'],['ধর্মমঙ্গল','আদি কবি ময়ূরভট্ট; ঘনরাম চক্রবর্তী'],['বিখ্যাত পঙ্‌ক্তি','"আমার সন্তান যেন থাকে দুধেভাতে": অন্নদামঙ্গল']],t:'দেবীর পাশে তাঁর প্রধান কবি: "মনসার বিজয়, চণ্ডীর মুকুন্দ, অন্নদার ভারত।"'},
+ {h:'আরাকান রাজসভা',s:'মধ্যযুগের প্রণয়োপাখ্যান',b:[['দৌলত কাজী','সতীময়না ও লোরচন্দ্রানী; আরাকান সভার প্রথম কবি'],['আলাওল','পদ্মাবতী, তোহফা, সয়ফুলমুলুক বদিউজ্জামাল, হপ্তপয়কর, সেকান্দারনামা'],['পদ্মাবতীর উৎস','মালিক মুহম্মদ জায়সীর হিন্দি কাব্য "পদুমাবৎ"'],['শাহ মুহম্মদ সগীর','ইউসুফ-জোলেখা; প্রথম বাঙালি মুসলমান কবি (গৌড়ে)'],['দৌলত উজির বাহরাম খান','লায়লী-মজনু (চট্টগ্রাম)']],t:'আলাওলের পাঁচ বই হাতের পাঁচ আঙুলে গুনুন: প-তো-স-হ-সে (পদ্মাবতী, তোহফা, সয়ফুলমুলুক, হপ্তপয়কর, সেকান্দারনামা)।'},
+ {h:'রবীন্দ্রনাথের ১২ উপন্যাস',s:'প্রকাশের ক্রমে',b:[['বউ-ঠাকুরানীর হাট','প্রথম উপন্যাস (১৮৮৩)'],['রাজর্ষি, চোখের বালি, নৌকাডুবি','চোখের বালি: বিধবা বিনোদিনী'],['গোরা','সবচেয়ে বড়; জাতীয়তা ও ধর্ম'],['চতুরঙ্গ, ঘরে বাইরে','চতুরঙ্গ: শচীশ-দামিনী; ঘরে বাইরে: নিখিলেশ-বিমলা-সন্দীপ'],['যোগাযোগ, শেষের কবিতা','শেষের কবিতা: অমিত-লাবণ্য'],['দুই বোন, মালঞ্চ, চার অধ্যায়','চার অধ্যায় শেষ উপন্যাস (১৯৩৪)']],t:'ক্রমসহ একটা গল্প: "বউ-ঠাকুরানীর হাটে রাজর্ষি চোখের বালি নিয়ে নৌকাডুবি থেকে বাঁচলেন; গোরা চতুরঙ্গ খেলে ঘরে বাইরে যোগাযোগ রাখল; শেষের কবিতা লিখে দুই বোন মালঞ্চে চার অধ্যায় পড়ল।"'},
+ {h:'কাজী নজরুল ইসলাম',s:'বিদ্রোহী কবি',b:[['প্রথম কাব্য','অগ্নিবীণা (১৯২২); প্রথম কবিতা "প্রলয়োল্লাস"'],['নিষিদ্ধ ৫ বই','যুগবাণী (প্রথম), বিষের বাঁশী, ভাঙার গান, প্রলয়শিখা, চন্দ্রবিন্দু'],['উপন্যাস ৩টি','বাঁধনহারা (পত্রোপন্যাস), মৃত্যুক্ষুধা, কুহেলিকা'],['পত্রিকা','ধূমকেতু (১৯২২), লাঙল, নবযুগ'],['জবানবন্দি','রাজবন্দীর জবানবন্দী (কারাগারে লেখা)']],t:'নিষিদ্ধ পাঁচটি এক বাক্যে: "যুগের বিষে ভাঙা প্রলয়ের চাঁদ।" উপন্যাস তিনটি: "বাঁধনহারা মৃত্যুক্ষুধায় কুহেলিকা।"'},
+ {h:'পত্রপত্রিকা',s:'প্রথম আর পরিচিত',b:[['দিগ্‌দর্শন','১৮১৮, প্রথম বাংলা সাময়িকপত্র (মার্শম্যান)'],['সমাচার দর্পণ','১৮১৮, প্রথম বাংলা সংবাদপত্র'],['সংবাদ প্রভাকর','ঈশ্বরচন্দ্র গুপ্ত; ১৮৩৯ থেকে প্রথম দৈনিক'],['বঙ্গদর্শন','বঙ্কিমচন্দ্র, ১৮৭২'],['সবুজপত্র','প্রমথ চৌধুরী, ১৯১৪; চলিত ভাষার আন্দোলন'],['কল্লোল ও শিখা','কল্লোল (১৯২৩, দীনেশরঞ্জন দাশ); শিখা (মুসলিম সাহিত্য সমাজ, "বুদ্ধির মুক্তি")']],t:'"দিক দেখে দর্পণে মুখ দেখা, দুটোই ১৮১৮; প্রভাকর উঠল দৈনিক সূর্য হয়ে; সবুজ পাতায় চলিত ভাষা।"'},
+ {h:'ছদ্মনাম',s:'যে নাম আসল নয়',b:[['ভানুসিংহ','রবীন্দ্রনাথ ঠাকুর'],['বীরবল','প্রমথ চৌধুরী'],['বনফুল','বলাইচাঁদ মুখোপাধ্যায়'],['কালকূট','সমরেশ বসু'],['নীললোহিত','সুনীল গঙ্গোপাধ্যায়'],['টেকচাঁদ ঠাকুর / হুতোম প্যাঁচা','প্যারীচাঁদ মিত্র / কালীপ্রসন্ন সিংহ']],t:'জোড়ায় ছবি আঁকুন: ফুল বলাইয়ের বাগানে, বিষ (কালকূট) সমরেশের কলমে, নীল আকাশ সুনীলের, প্যাঁচা কালীপ্রসন্নের ছাদে।'},
+ {h:'মুক্তিযুদ্ধের উপন্যাস',s:'লেখক → বই',b:[['আনোয়ার পাশা','রাইফেল রোটি আওরাত (প্রথম দিকের)'],['সেলিনা হোসেন','হাঙর নদী গ্রেনেড'],['সৈয়দ শামসুল হক','নিষিদ্ধ লোবান'],['শওকত ওসমান','জাহান্নাম হইতে বিদায়, নেকড়ে অরণ্য'],['হুমায়ূন আহমেদ','জোছনা ও জননীর গল্প, আগুনের পরশমণি'],['মাহমুদুল হক / শওকত আলী','জীবন আমার বোন / যাত্রা']],t:'নামের যুদ্ধ-শব্দ ধরুন: রাইফেল, গ্রেনেড, লোবান, জাহান্নাম, আগুন। যে বইয়ের নামে যুদ্ধের জিনিস, প্রায়ই সেটাই মুক্তিযুদ্ধের উপন্যাস।'}]},
+
+{id:'enlit',name:'ইংরেজি সাহিত্য',maps:[
+ {h:'Shakespeare',s:'প্রতি বিসিএসে ২–৩টি প্রশ্ন',b:[['চার মহাট্র্যাজেডি','Hamlet, Othello, King Lear, Macbeth'],['Hamlet','Denmark; "To be, or not to be"; "Frailty, thy name is woman"'],['Othello','Moor সেনাপতি; Iago; Desdemona-র রুমাল'],['Merchant of Venice','Shylock (ইহুদি মহাজন), Portia'],['As You Like It','Jaques: "All the world\'s a stage" (Seven Ages of Man)'],['The Tempest','শেষ দিকের নাটক; Prospero, Caliban']],t:'চার মহাট্র্যাজেডি = HOLM (Hamlet, Othello, Lear, Macbeth)। চরিত্র দেখলে নাটক: Shylock → টাকা → Venice; Caliban → দ্বীপ → Tempest।'},
+ {h:'Romantic কবি',s:'১৭৯৮–১৮৩২',b:[['Wordsworth','Lyrical Ballads (১৭৯৮), Daffodils, The Solitary Reaper; "poet of nature"'],['Coleridge','The Rime of the Ancient Mariner (Albatross), Kubla Khan, Biographia Literaria'],['Byron','Don Juan, Childe Harold\'s Pilgrimage'],['Shelley','Ode to the West Wind ("If Winter comes…"), Ozymandias, Adonais'],['Keats','Ode to a Nightingale, To Autumn, Endymion ("A thing of beauty…")']],t:'বয়সের ক্রমে আদ্যক্ষর: "Will Can Buy Some Kites" = Wordsworth, Coleridge, Byron, Shelley, Keats।'},
+ {h:'Elegy',s:'শোককবিতা: কে কার জন্য',b:[['Lycidas','Milton, বন্ধু Edward King-এর জন্য'],['Adonais','Shelley, Keats-এর জন্য'],['In Memoriam','Tennyson, বন্ধু Arthur Hallam-এর জন্য'],['Thyrsis','Matthew Arnold, বন্ধু Clough-এর জন্য'],['Elegy Written in a Country Churchyard','Thomas Gray']],t:'চারটির আদ্যক্ষর L-A-I-T: "LAIT"। Shelley-Keats জোড়া সবচেয়ে বেশি আসে।'},
+ {h:'Victorian',s:'১৮৩৭–১৯০১',b:[['Tennyson','In Memoriam, Ulysses, Locksley Hall, Morte d\'Arthur ("The old order changeth")'],['Browning ও Arnold','Browning: dramatic monologue; Arnold: Dover Beach (হতাশা)'],['Dickens','Oliver Twist, David Copperfield, Great Expectations (Pip), A Tale of Two Cities (London-Paris)'],['Brontë বোনেরা','Charlotte: Jane Eyre; Emily: Wuthering Heights (Heathcliff)'],['Hardy','Tess, The Return of the Native (Clym), Far from the Madding Crowd']],t:'চরিত্র → বই জোড়া বানান: Pip → Great Expectations, Heathcliff → Wuthering Heights, Clym → Return of the Native।'},
+ {h:'Modern',s:'২০শ শতক',b:[['T. S. Eliot','The Waste Land, Prufrock, Murder in the Cathedral, "Tradition and the Individual Talent"'],['W. B. Yeats','The Lake Isle of Innisfree, Easter 1916, No Second Troy; গীতাঞ্জলির ভূমিকা'],['G. B. Shaw','Arms and the Man, Pygmalion, Man and Superman, Candida'],['Forster ও Joyce','A Passage to India; Ulysses, Dubliners'],['Beckett ও Orwell','Waiting for Godot (absurd); Animal Farm, 1984, Shooting an Elephant']],t:'Shaw-এর নাটকে নাম আর বিষয় খেলা করে: Arms (যুদ্ধ), Pygmalion (ভাষা শেখানো), Superman। Eliot মানে নিরাশ আধুনিক শহর: Waste Land।'},
+ {h:'Renaissance থেকে ১৮শ শতক',s:'Shakespeare বাদে',b:[['Marlowe','Doctor Faustus ("Was this the face that launched a thousand ships?")'],['Donne','metaphysical কবি: The Canonization, The Good Morrow'],['Milton','Paradise Lost ("Better to reign in Hell"), Samson Agonistes, Areopagitica'],['Pope ও Swift','Pope: The Rape of the Lock (mock-heroic); Swift: Gulliver\'s Travels (Lilliput, ব্যঙ্গ)'],['Johnson, Fielding, Gray','Dictionary (১৭৫৫); Tom Jones; Elegy']],t:'Milton = স্বর্গ-নরক আর স্বাধীনতা (Paradise Lost, Areopagitica)। Pope-Swift = ব্যঙ্গের জুটি।'},
+ {h:'যুগ ও সাল',s:'Period প্রশ্নের জন্য',b:[['Elizabethan','১৫৫৮–১৬০৩; Golden Age'],['Jacobean','১৬০৩–১৬২৫'],['Restoration','১৬৬০ থেকে'],['Romantic','১৭৯৮ (Lyrical Ballads) – ১৮৩২'],['Victorian','১৮৩৭–১৯০১']],t:'শুরুর সালগুলো ধরুন: "৫৮ সোনা, ৬০ ফেরা, ৯৮ রোমান্টিক, ৩৭ ভিক্টোরিয়া।"'},
+ {h:'Literary terms',s:'সংজ্ঞা প্রশ্ন',b:[['Sonnet','১৪ লাইন; Petrarchan ৮+৬, Shakespearean ৪+৪+৪+২'],['Limerick','৫ লাইনের মজার কবিতা'],['Alliteration','শুরুর ব্যঞ্জনধ্বনির পুনরাবৃত্তি'],['Simile / Metaphor','like/as দিয়ে তুলনা / সরাসরি তুলনা'],['Mock-heroic','তুচ্ছ বিষয়কে মহাকাব্যের ঢঙে (The Rape of the Lock)']],t:'সংখ্যা দিয়ে আকৃতি মনে রাখুন: Sonnet ১৪, Limerick ৫।'}]},
+
+{id:'envocab',name:'ইংরেজি শব্দমূল',maps:[
+ {h:'SPEC',s:'দেখা',b:[['Spectator','দর্শক'],['Inspect','খুঁটিয়ে দেখা'],['Retrospect','পেছন ফিরে দেখা'],['Circumspect','চারদিক দেখে চলা, সতর্ক'],['Spectacle','দেখার মতো দৃশ্য']],t:'Retro = পেছনে, circum = চারদিকে: উপসর্গ বদলালে দেখার দিক বদলায়।'},
+ {h:'DICT',s:'বলা',b:[['Dictate','বলে লেখানো, আদেশ'],['Predict','আগে বলা'],['Contradict','বিপরীত বলা'],['Verdict','সত্য কথা, রায়'],['Edict','ঘোষিত আদেশ']],t:'Ver = সত্য, তাই verdict = সত্য কথা, মানে আদালতের রায়।'},
+ {h:'PHIL',s:'ভালোবাসা',b:[['Philanthropy','মানুষকে ভালোবাসা, দানশীলতা'],['Philosophy','জ্ঞানকে ভালোবাসা, দর্শন'],['Bibliophile','বইপ্রেমী'],['Philately','ডাকটিকিট সংগ্রহ'],['Philology','ভাষাতত্ত্ব']],t:'বিপরীত মূল MIS/MISO = ঘৃণা: philanthropist ↔ misanthrope।'},
+ {h:'PATH',s:'অনুভূতি',b:[['Apathy','অনুভূতিহীনতা, উদাসীনতা'],['Empathy','অন্যের অনুভূতি নিজের মতো বোঝা'],['Sympathy','সহানুভূতি'],['Antipathy','বিতৃষ্ণা, বিরূপতা'],['Pathetic','করুণ']],t:'a = নেই, em = ভেতরে, sym = সঙ্গে, anti = বিরুদ্ধে।'},
+ {h:'OMNI / AMBI',s:'সব / দুই',b:[['Omnipotent','সর্বশক্তিমান'],['Omniscient','সর্বজ্ঞ'],['Omnivorous','সর্বভুক'],['Ambiguous','দ্ব্যর্থক'],['Ambivalent','দোটানায় থাকা'],['Ambidextrous','দুই হাতেই সমান দক্ষ']],t:'potent = শক্তি, scient = জ্ঞান, vor = খাওয়া; আগে omni বসালে "সব"।'},
+ {h:'MORT',s:'মৃত্যু',b:[['Mortal','মরণশীল'],['Immortal','অমর'],['Mortality','মৃত্যুহার'],['Mortify','লজ্জা দেওয়া (মনে মরে যাওয়া)'],['Mortgage','বন্ধক (মৃত চুক্তি)']],t:'Post-mortem = মৃত্যুর পরে; এই একটা শব্দ থেকে পুরো ঝাঁক মনে আসে।'}]},
+
+{id:'bd',name:'বাংলাদেশ',maps:[
+ {h:'সংবিধানের অনুচ্ছেদ',s:'সবচেয়ে বেশি আসে',b:[['৭','জনগণ সকল ক্ষমতার মালিক'],['২৭ / ২৮','আইনের দৃষ্টিতে সমতা / বৈষম্য নিষেধ'],['৩২ / ৩৯','জীবন ও ব্যক্তিস্বাধীনতা / চিন্তা ও বাক্‌স্বাধীনতা'],['৪৮ / ৫৫ / ৬৫','রাষ্ট্রপতি / মন্ত্রিসভা / সংসদ'],['৭৭ / ৯৪ / ১০২','ন্যায়পাল / সুপ্রিম কোর্ট / রিট'],['১১৮ / ১৩৭','নির্বাচন কমিশন / সরকারি কর্ম কমিশন (পিএসসি)']],t:'ছন্দে বলুন: "সাতে ক্ষমতা, সাতাশে সমতা, উনচল্লিশে কথা; আটচল্লিশে রাষ্ট্রপতি, পঁয়ষট্টিতে সংসদ।"'},
+ {h:'১৯৪৮–১৯৭০',s:'স্বাধীনতার পথে মোড়',b:[['১৯৪৮ / ১৯৫২','রাষ্ট্রভাষার দাবি / ভাষা আন্দোলন'],['১৯৫৪','যুক্তফ্রন্টের নির্বাচন (২১ দফা)'],['১৯৫৮ / ১৯৬২','আইয়ুবের সামরিক শাসন / শিক্ষা আন্দোলন'],['১৯৬৬','ছয় দফা'],['১৯৬৮ / ১৯৬৯','আগরতলা মামলা / গণঅভ্যুত্থান'],['১৯৭০','সাধারণ নির্বাচন']],t:'সালগুলো প্রায় চার বছর পরপর: ৪৮-৫২-৫৪-৫৮-৬২-৬৬, তারপর ৬৮-৬৯-৭০ দ্রুত।'},
+ {h:'মুক্তিযুদ্ধ ১৯৭১',s:'তারিখের জাল',b:[['৭ মার্চ','রেসকোর্সে ঐতিহাসিক ভাষণ'],['২৫ মার্চ','অপারেশন সার্চলাইট'],['২৬ মার্চ','স্বাধীনতা ঘোষণা'],['১০ / ১৭ এপ্রিল','মুজিবনগর সরকার গঠন / শপথ'],['১৪ ডিসেম্বর','বুদ্ধিজীবী হত্যা'],['১৬ ডিসেম্বর','বিজয়; ১১টি সেক্টর']],t:'মার্চে তিন তারিখ ৭-২৫-২৬, এপ্রিলে দুই ১০-১৭, ডিসেম্বরে দুই ১৪-১৬।'}]},
+
+{id:'intl',name:'আন্তর্জাতিক',maps:[
+ {h:'জাতিসংঘের ৬ অঙ্গ',s:'প্রধান অঙ্গ',b:[['সাধারণ পরিষদ','সব সদস্য রাষ্ট্র'],['নিরাপত্তা পরিষদ','১৫ সদস্য, ৫ স্থায়ী'],['অর্থনৈতিক ও সামাজিক পরিষদ','৫৪ সদস্য'],['অছি পরিষদ','১৯৯৪ থেকে কার্যক্রম স্থগিত'],['আন্তর্জাতিক বিচার আদালত','দ্য হেগ, ১৫ বিচারক'],['সচিবালয়','মহাসচিবের নেতৃত্বে']],t:'আদ্যক্ষর: "সা-নি-অ-অ-আ-স"। ছয়টির মধ্যে একমাত্র আদালত নিউইয়র্কে নয়।'},
+ {h:'কোন শহরে কোন সংস্থা',s:'সদর দপ্তর',b:[['জেনেভা','WHO, ILO, WTO, UNHCR, ITU, WMO, WIPO'],['রোম','FAO, WFP, IFAD (তিনটিই খাদ্য-কৃষি)'],['ভিয়েনা','IAEA, UNIDO'],['প্যারিস / লন্ডন / বার্ন','UNESCO / IMO / UPU'],['নিউইয়র্ক / ওয়াশিংটন','UNICEF, UNDP, UNFPA / IMF, বিশ্বব্যাংক'],['নাইরোবি / মন্ট্রিল','UNEP / ICAO']],t:'শহর দিয়ে দল বানান: রোম = খাবার, ভিয়েনা = পরমাণু ও শিল্প, জেনেভা = স্বাস্থ্য, শ্রম, বাণিজ্য।'},
+ {h:'জলবায়ু সম্মেলন',s:'কোন কপ, কোথায়, কী',b:[['কপ১','বার্লিন, ১৯৯৫'],['কপ৩','কিয়োটো, ১৯৯৭: কিয়োটো প্রটোকল'],['কপ২১','প্যারিস, ২০১৫: প্যারিস চুক্তি (১.৫–২°সে)'],['কপ২৭','শার্ম আল-শেখ, ২০২২: লস অ্যান্ড ড্যামেজ তহবিল'],['কপ৩০ / কপ৩১','বেলেম, ব্রাজিল ২০২৫ / তুরস্ক ২০২৬']],t:'শহরের নামেই চুক্তির নাম: কিয়োটো প্রটোকল, প্যারিস চুক্তি। ৩, ২১, ২৭ তিনটি নম্বরই আসল।'}]},
+
+{id:'sci',name:'বিজ্ঞান',maps:[
+ {h:'ভিটামিনের অভাব',s:'কোন ভিটামিন, কোন রোগ',b:[['A','রাতকানা'],['B1','বেরিবেরি'],['B12','রক্তশূন্যতা'],['C','স্কার্ভি'],['D','রিকেটস (হাড় নরম)'],['K','রক্ত জমাট না বাঁধা']],t:'"A-তে আঁধার, B-তে বেরি, C-তে দাঁতের মাড়ি, D-তে হাড়, K-তে রক্ত।"'},
+ {h:'খাবারের এসিড',s:'কোথায় কোন এসিড',b:[['লেবু','সাইট্রিক'],['তেঁতুল','টারটারিক'],['টক দই','ল্যাকটিক'],['আপেল','ম্যালিক'],['ভিনেগার','অ্যাসিটিক'],['পিঁপড়া','ফরমিক']],t:'ইংরেজি নামেই ইঙ্গিত: Citrus → citric, Malus (আপেল গাছ) → malic, Formica (পিঁপড়া) → formic, Lactose (দুধ) → lactic।'}]},
+
+{id:'ict',name:'আইসিটি',maps:[
+ {h:'OSI মডেল',s:'৭ স্তর, নিচ থেকে',b:[['১ Physical','তার, সংকেত'],['২ Data link','MAC ঠিকানা, সুইচ'],['৩ Network','IP, রাউটার'],['৪ Transport','TCP, UDP'],['৫–৬ Session, Presentation','সংযোগ, এনক্রিপশন ও ফরম্যাট'],['৭ Application','HTTP, FTP, SMTP']],t:'নিচ থেকে: "Please Do Not Throw Sausage Pizza Away।"'},
+ {h:'সংখ্যা পদ্ধতি',s:'ভিত্তি ও বিট',b:[['বাইনারি','ভিত্তি ২'],['অক্টাল','ভিত্তি ৮, প্রতি অঙ্ক ৩ বিট'],['ডেসিমেল','ভিত্তি ১০'],['হেক্সাডেসিমেল','ভিত্তি ১৬, প্রতি অঙ্ক ৪ বিট'],['মাপ','৪ বিট = নিবল, ৮ বিট = বাইট, ১০২৪ বাইট = ১ KB']],t:'২-৮-১০-১৬: অক্টালে ৩ বিট (২³ = ৮), হেক্সায় ৪ বিট (২⁴ = ১৬)।'}]},
+
+{id:'math',name:'গণিত ও মানসিক',maps:[
+ {h:'গণনার সূত্র',s:'১০ সেকেন্ডের প্রশ্ন',b:[['উপসেট','n সদস্যে 2ⁿ, প্রকৃত উপসেট 2ⁿ − 1'],['বিন্যাস','nPr = n!/(n−r)!'],['সমাবেশ','nCr = n!/{r!(n−r)!}'],['একই অক্ষর থাকলে','n!/(p!·q!…)'],['সমান্তর ধারা','যোগফল = n/2 × {2a + (n−1)d}']],t:'বিন্যাসে ক্রম জরুরি (P = Position), সমাবেশে শুধু বাছাই (C = Choose)।'},
+ {h:'ঘড়ি ও ক্যালেন্ডার',s:'মানসিক দক্ষতা',b:[['কাঁটার কোণ','|30H − 5.5M| ডিগ্রি'],['মিলিত হয়','১২ ঘণ্টায় ১১ বার'],['সমকোণ','১২ ঘণ্টায় ২২ বার'],['বিজোড় দিন','সাধারণ বছরে ১, অধিবর্ষে ২'],['অধিবর্ষ','৪ দিয়ে বিভাজ্য; শতাব্দীর বছর ৪০০ দিয়ে']],t:'৩০ মানে প্রতি ঘণ্টায় ঘণ্টার কাঁটা ৩০°, আর ৫.৫ মানে প্রতি মিনিটে দুই কাঁটার ব্যবধান ৫.৫°।'}]},
+
+{id:'geo',name:'ভূগোল',maps:[
+ {h:'বায়ুমণ্ডলের স্তর',s:'নিচ থেকে ওপরে',b:[['ট্রপোস্ফিয়ার','আবহাওয়া, মেঘ, বৃষ্টি'],['স্ট্র্যাটোস্ফিয়ার','ওজোনস্তর, জেট বিমান'],['মেসোস্ফিয়ার','উল্কা পুড়ে যায়, সবচেয়ে ঠান্ডা'],['থার্মোস্ফিয়ার','আয়নোস্ফিয়ার, রেডিও তরঙ্গ, অরোরা'],['এক্সোস্ফিয়ার','মহাশূন্যের সীমানা']],t:'কাজ দিয়ে ক্রম: "বৃষ্টি → ওজোন → উল্কা → রেডিও → মহাশূন্য।"'},
+ {h:'বাংলাদেশের নদী',s:'কোনটা কার অংশ',b:[['পদ্মা','ভারতে গঙ্গা; গোয়ালন্দে যমুনার সাথে মেলে'],['যমুনা','ব্রহ্মপুত্রের প্রধান ধারা'],['মেঘনা','দীর্ঘতম; চাঁদপুরে পদ্মার সাথে মেলে'],['শাখা নদী','পদ্মার শাখা গড়াই, মাথাভাঙ্গা; যমুনার শাখা ধলেশ্বরী'],['কর্ণফুলী','চট্টগ্রাম বন্দর, কাপ্তাই বাঁধ']],t:'মিলনের পথ: গঙ্গা → পদ্মা + যমুনা (গোয়ালন্দ) → + মেঘনা (চাঁদপুর) → বঙ্গোপসাগর।'}]},
+
+{id:'eth',name:'নৈতিকতা',maps:[
+ {h:'সুশাসনের ৮ বৈশিষ্ট্য',s:'জাতিসংঘ ইসক্যাপ',b:[['অংশগ্রহণ','সবার মত দেওয়ার সুযোগ'],['আইনের শাসন','আইন সবার জন্য সমান'],['স্বচ্ছতা ও জবাবদিহি','তথ্য খোলা, কাজের দায়'],['সংবেদনশীলতা','সময়মতো সাড়া'],['ঐকমত্য','মতের সমন্বয়'],['সমতা ও কার্যকারিতা','সবাইকে অন্তর্ভুক্ত করা; সম্পদের ভালো ব্যবহার']],t:'আদ্যক্ষর: "অ-আ-স্ব-জ-স-ঐ-স-কা" (অংশগ্রহণ, আইন, স্বচ্ছতা, জবাবদিহি, সংবেদনশীলতা, ঐকমত্য, সমতা, কার্যকারিতা)।'},
+ {h:'দার্শনিক ও ধারণা',s:'কে কী বলেছেন',b:[['সক্রেটিস','"নিজেকে জানো"; জ্ঞানই পুণ্য'],['প্লেটো','দ্য রিপাবলিক; দার্শনিক রাজা'],['অ্যারিস্টটল','মানুষ সামাজিক জীব; সুবর্ণ মধ্যক'],['কান্ট','কর্তব্যবাদ'],['বেন্থাম ও মিল','উপযোগবাদ: সর্বাধিক মানুষের সর্বাধিক সুখ']],t:'গুরু-শিষ্য শিকল: সক্রেটিস → প্লেটো → অ্যারিস্টটল।'}]}
+];
+const METHODS=[
+ ['মাইন্ড ম্যাপ','মাঝখানে লেখক বা মূল শব্দ, চারপাশে ডালে বই, চরিত্র, সাল। এক পাতায় একটা ম্যাপ, পাঁচ-ছয়টার বেশি ডাল নয়।'],
+ ['গল্প বা বাক্য বানান','তালিকাকে একটা অদ্ভুত বাক্যে গাঁথুন। অদ্ভুত হলে মনে থাকে বেশি, যেমন নজরুলের নিষিদ্ধ বই: "যুগের বিষে ভাঙা প্রলয়ের চাঁদ"।'],
+ ['আদ্যক্ষর','প্রতিটির প্রথম অক্ষর নিয়ে একটা শব্দ বা বাক্য: HOLM, LAIT, "Will Can Buy Some Kites"।'],
+ ['নিজে পরীক্ষা নিন','পড়ার পর বই বন্ধ করে ম্যাপটা খালি কাগজে নিজে আঁকুন। নিচের "উত্তর লুকান" বোতাম দিয়ে এখানেই অনুশীলন করা যায়।'],
+ ['১-৩-৭-২১ দিনে ফিরে পড়া','নতুন ম্যাপ পড়ার ১, ৩, ৭ আর ২১ দিন পরে আবার দেখুন। প্রতিবার আগে নিজে মনে করার চেষ্টা, তারপর মিলিয়ে নেওয়া।']
+];
+const mstate={g:'bnlit',hide:false};
+function memo(){
+  const G=MEMO.find(x=>x.id===mstate.g);
+  app.innerHTML=`
+  <div class="band">
+    <div><div class="eyebrow">মনে রাখার কৌশল</div>
+      <h1>একটা কেন্দ্র মনে থাকলে <span class="hi">পুরো ঝাঁক মনে আসে</span></h1>
+      <p>লেখক, শব্দমূল বা মূল ধারণাকে মাঝখানে রেখে মাইন্ড ম্যাপ, সাথে মনে রাখার একটা সূত্র। প্রথমে পাঁচটা কৌশল, তারপর বিষয়ভিত্তিক ম্যাপ।</p></div>
+    <div class="kp">
+      <div><b>${bn(MEMO.reduce((a,g)=>a+g.maps.length,0))}</b><span>মাইন্ড ম্যাপ</span></div>
+      <div><b>${bn(MEMO.length)}</b><span>বিষয়</span></div>
+      <div><b>${bn(MEMO.find(g=>g.id==='bnlit').maps.length+MEMO.find(g=>g.id==='enlit').maps.length)}</b><span>সাহিত্যের ম্যাপ</span></div>
+      <div><b>১-৩-৭-২১</b><span>দিনে ফিরে পড়ুন</span></div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:22px"><div class="sech"><h2>মুখস্থ করার ৫টি কৌশল</h2></div>
+    <div class="rules">${METHODS.map((m,i)=>`<div class="card rule"><span class="n">${bn(i+1)}</span><h4>${esc(m[0])}</h4><p>${esc(m[1])}</p></div>`).join('')}</div></div>
+  <div class="sec"><div class="qhead">
+    <div class="filters" id="mg" role="group" aria-label="বিষয় বেছে নিন">${MEMO.map(g=>`<button type="button" data-g="${g.id}" aria-pressed="${g.id===mstate.g}">${esc(g.name)}</button>`).join('')}</div>
+    <div class="filters"><button type="button" id="mh" aria-pressed="${mstate.hide}">উত্তর লুকান (নিজে পরীক্ষা)</button></div></div>
+    <div class="mmaps" id="mm">${G.maps.map(m=>`<article class="mm">
+      <div class="mmrow"><div class="hub"><b>${esc(m.h)}</b><span>${esc(m.s)}</span></div>
+      <ul class="brs">${m.b.map(b=>`<li><b>${esc(b[0])}</b> ${mstate.hide?'<button type="button" class="rv">দেখুন</button><span hidden>':'<span>'}${esc(b[1])}</span></li>`).join('')}</ul></div>
+      <div class="tip"><b>মনে রাখুন:</b> ${esc(m.t)}</div></article>`).join('')}</div></div>
+  <div class="note">ম্যাপের তথ্য পাঠ্যবই ও প্রচলিত তথ্যসূত্রে যেমন আছে, তেমন; যেখানে মতভেদ আছে (যেমন চর্যাপদের পদ ও কবির সংখ্যা), সেখানে বেশি প্রচলিত মতটা দেওয়া হয়েছে। সাম্প্রতিক তথ্য পরীক্ষার আগে মিলিয়ে নিন।</div>`;
+  document.getElementById('mg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mstate.g=b.dataset.g;memo();});
+  document.getElementById('mh').addEventListener('click',()=>{mstate.hide=!mstate.hide;memo();});
+  document.getElementById('mm').addEventListener('click',e=>{const b=e.target.closest('.rv');if(!b)return;b.nextElementSibling.hidden=false;b.remove();});
+}
+
 function route(){
   const id=location.hash.slice(1)||'home';
   const s=S.find(x=>x.id===id);
@@ -794,6 +906,7 @@ function route(){
   else if(id==='focus'){focus();pills('focus');document.title='কী আগে পড়বেন · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='topics'||id.startsWith('topics-')){topics(id.slice(7));pills('topics');document.title='গুরুত্বপূর্ণ টপিক · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='lit'){lit();pills('lit');document.title='সাহিত্য: কোনটা কতবার · বিসিএস প্রিলি অ্যানালিটিক্স';}
+  else if(id==='memo'){memo();pills('memo');document.title='মনে রাখার কৌশল · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else if(id==='deep'){deep();pills('deep');document.title='বিশেষ বিশ্লেষণ · বিসিএস প্রিলি অ্যানালিটিক্স';}
   else{home();pills('home');document.title='বিসিএস প্রিলি অ্যানালিটিক্স';}
   window.scrollTo(0,0);
