@@ -1,0 +1,40 @@
+/* রং, টাইপোগ্রাফি, পাতার কাঠামো, উপরের মেনু */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1117);--sf:light-dark(#ffffff,#151b23);--sf2:light-dark(#f4f6fb,#1c2431);--ink:light-dark(#111827,#e8ebf2);--mut:light-dark(#5b6475,#9aa4b5);
+--teal:light-dark(#2b50d6,#8ea6ff);--deep:#2b50d6;--red:light-dark(#d64545,#f08470);--gold:light-dark(#e0a21a,#f0c05a);--grey:light-dark(#d5dae4,#344055);--line:light-dark(#e7eaf1,#262f3d);
+--sh:light-dark(0 1px 2px rgb(16 24 40/.04),0 0 0 transparent);--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:700;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mut{color:var(--mut)}
+.hl{color:var(--teal)}
+.eyebrow{font-size:14px;font-weight:600;color:var(--teal);letter-spacing:.2px;margin-bottom:6px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* উপরের মেনু */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top>.wrap{display:flex;align-items:center;gap:18px;min-height:62px}
+.brand{font-weight:700;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px;flex:none}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--deep);font-size:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.mainnav{display:flex;gap:4px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
+.mainnav a{flex:none;text-decoration:none;font-weight:600;font-size:15.5px;padding:7px 14px;border-radius:10px;color:var(--mut);min-height:40px;display:flex;align-items:center}
+.mainnav a:hover{color:var(--ink);background:var(--sf2)}
+.mainnav a[aria-current]{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal);border-radius:0}
+.iconbtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.subnav{border-top:1px solid var(--line)}
+.subnav .pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 20px}
+.subnav .pills a{flex:none;text-decoration:none;font-size:14.5px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--mut);min-height:34px;display:flex;align-items:center}
+.subnav .pills a:hover{color:var(--ink);background:var(--sf2)}
+.subnav .pills a[aria-current]{background:var(--deep);color:#fff}
+.subnav .sep{flex:none;width:1px;background:var(--line);margin:4px 6px}
+main{padding:28px 0 70px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
+footer a{color:var(--teal)}
+footer p+p{margin-top:8px}
+@media(max-width:640px){.brand span{display:none}.brand i{width:14px;height:14px}.top>.wrap{gap:6px}.mainnav{justify-content:flex-start}.mainnav a{padding:6px 10px;font-size:15px}}
+@media print{.top,footer,.lside,.ldone,.pn,.toggle{display:none!important}}

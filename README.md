@@ -1,27 +1,66 @@
-# BCS প্রিলি অ্যানালিটিক্স
+# বিসিএস প্রস্তুতি: টপিক ধরে শিখুন
 
-A Bangla static website for BCS preparation: topic analysis of the 35th–50th BCS preliminary exams, and a most-important-topics list for every subject (prelim + written).
+বিসিএস প্রিলিমিনারি ও লিখিতের জন্য বাংলা ওয়েবসাইট। লগইন লাগে না: বিষয় বেছে নিন, তারপর টপিক ধরে এগোন। প্রতিটি টপিকে মাইন্ড ম্যাপ, ছক, টাইমলাইন, ফ্ল্যাশকার্ড, মনে রাখার কৌশল আর শেষে কুইজ। অগ্রগতি ব্রাউজারের localStorage-এ থাকে।
 
-## Pages
-- `#home` – all subjects at a glance
-- `#focus` – what to study first
-- `#deep` – special analyses
-- `#topics` – most important topics per subject, prelim list + written term cards (`#topics-bangla`, `#topics-english`, `#topics-bdaffairs`, `#topics-intl`, `#topics-geo`, `#topics-science`, `#topics-ict`, `#topics-math`, `#topics-ethics`)
-- `#lit` – Bangla and English literature: question counts by author, era and exam (35th–50th), counted question by question
-- `#memo` – memory techniques and mind maps (literature, English roots, key terms per subject), with a self-test mode
-- `#rev` – prelim revision: questions repeated across BCS papers, last-minute facts per subject (tick-off list), current affairs 2025–26
-- `#spell` – standard Bangla spelling rules with word grids and a quick test per rule
-- `#<subject>` – detail page per subject
+সাথে আছে ৩৫তম–৫০তম প্রিলির প্রশ্ন বিশ্লেষণ আর শেষ মুহূর্তের রিভিশন।
 
-## Data notes
-- 50th BCS prelim questions and their type split are real (from Prothom Alo's published solution).
-- Literature counts on `#lit` are real counts of the published 35th–50th prelim questions; the author/era grouping is ours.
-- Other topic counts for older exams and the ★ priority marks are estimates, not a paper-by-paper count.
-- Recent facts (dates, latest decisions) should be checked before the exam.
+## পাতাগুলো
 
-## Publish on GitHub Pages
-1. Create a repository and push these files (`index.html`, `.nojekyll`, `README.md`).
-2. Repository → Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)`.
-3. The site appears at `https://<your-username>.github.io/<repo-name>/`.
+| ঠিকানা | পাতা |
+| --- | --- |
+| `#home` | প্রথম পাতা: বিষয়ের তালিকা, আজকের ৫ প্রশ্ন |
+| `#learn` | সব বিষয় |
+| `#learn/<বিষয়>` | একটি বিষয়ের সব টপিক, ইউনিট অনুযায়ী |
+| `#learn/<বিষয়>/<টপিক>` | একটি টপিক |
+| `#overview`, `#focus`, `#deep`, `#lit`, `#topics` | প্রশ্ন বিশ্লেষণ |
+| `#bangla`, `#english`, `#bdaffairs` … | বিষয়ভিত্তিক প্রশ্ন বিশ্লেষণ |
+| `#rev` | রিভিশন: বারবার আসা প্রশ্ন, শেষ মুহূর্তের তথ্য, সাম্প্রতিক ঘটনা |
 
-Everything is in one `index.html` (no build step). Edit the `IMP` object in the script to change the important-topics lists.
+## ফোল্ডার
+
+```
+index.html                 কাঠামো (মেনু, ফুটার); বাকি সব JavaScript আঁকে
+assets/css/base.css        রং, টাইপোগ্রাফি, মেনু
+assets/css/learn.css       বিষয়, টপিকের তালিকা, টপিকের পাতা, ব্লক, কুইজ
+assets/css/analysis.css    বিশ্লেষণ ও রিভিশনের পাতা
+assets/js/app.js           রাউটার: ঠিকানা দেখে পাতা আঁকে
+assets/js/lib/util.js      বাংলা অঙ্ক, এস্কেপ, localStorage
+assets/js/lib/progress.js  কোন টপিক শেষ, কুইজের ফল
+assets/js/lib/blocks.js    টপিকের ব্লক আঁকা (map, table, time, pairs, quiz …)
+assets/js/pages/           home, learn, analysis, revise
+assets/js/data/subjects.js বিষয়ের তালিকা (নাম, রং, কোন বিশ্লেষণের সাথে যুক্ত)
+assets/js/data/*.js        বিশ্লেষণ ও রিভিশনের তথ্য
+content/<বিষয়>.js          প্রতিটি বিষয়ের ইউনিট ও টপিক
+```
+
+## নতুন টপিক যোগ করা
+
+`content/<বিষয়>.js` খুলে কোনো ইউনিটের `lessons`-এ একটি অবজেক্ট যোগ করুন:
+
+```js
+{ id: 'unique-id', t: 'শিরোনাম', s: 'কী শিখবেন', lvl: 3, b: [
+  { k: 'p', x: 'ভূমিকা, **গাঢ়** লেখা চলে' },
+  { k: 'map', h: 'কেন্দ্র', s: 'ব্যাখ্যা', b: [['শাখা', 'তথ্য']], t: 'মনে রাখার সূত্র' },
+  { k: 'quiz', x: [['প্রশ্ন', ['ক', 'খ', 'গ', 'ঘ'], 1, 'ব্যাখ্যা (ঐচ্ছিক)']] },
+] }
+```
+
+ব্লকের সব ধরন ও আকার `assets/js/lib/blocks.js`-এর মাথায় লেখা আছে।
+
+## চালানো
+
+ES module ব্যবহার করায় ফাইল সরাসরি ডাবল-ক্লিকে খুলবে না; একটা লোকাল সার্ভার লাগে:
+
+```
+python3 -m http.server 8000
+```
+
+তারপর `http://localhost:8000` খুলুন।
+
+## GitHub Pages
+
+Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, ফোল্ডার `/ (root)`। কোনো বিল্ড ধাপ নেই। `.nojekyll` ফাইলটা রাখুন।
+
+## তথ্যের উৎস
+
+লেসনের তথ্য পাঠ্যবই, সংবিধান, সরকারি ও আন্তর্জাতিক সংস্থার প্রকাশিত তথ্য আর বিগত বিসিএস প্রশ্ন থেকে নিজের ভাষায় সাজানো। বিশ্লেষণে কোনটা প্রকৃত আর কোনটা আনুমানিক, তা সাইটের ফুটারে লেখা আছে।
