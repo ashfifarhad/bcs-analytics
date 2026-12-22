@@ -1,19 +1,20 @@
 /* রং, টাইপোগ্রাফি, পাতার কাঠামো, উপরের মেনু */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1117);--sf:light-dark(#ffffff,#151b23);--sf2:light-dark(#f4f6fb,#1c2431);--ink:light-dark(#111827,#e8ebf2);--mut:light-dark(#5b6475,#9aa4b5);
+--bg:light-dark(#ffffff,#0d1117);--sf:light-dark(#ffffff,#151b23);--sf2:light-dark(#f4f6fb,#1c2431);--ink:light-dark(#111827,#e8ebf2);--mut:light-dark(#4a5365,#b0b9c8);
 --teal:light-dark(#2b50d6,#8ea6ff);--deep:#2b50d6;--red:light-dark(#d64545,#f08470);--gold:light-dark(#e0a21a,#f0c05a);--grey:light-dark(#d5dae4,#344055);--line:light-dark(#e7eaf1,#262f3d);
 --sh:light-dark(0 1px 2px rgb(16 24 40/.04),0 0 0 transparent);--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:700;text-wrap:balance}
 p{margin:0}
+small{font-size:14.5px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .mut{color:var(--mut)}
 .hl{color:var(--teal)}
-.eyebrow{font-size:14px;font-weight:600;color:var(--teal);letter-spacing:.2px;margin-bottom:6px}
+.eyebrow{font-size:14.5px;font-weight:600;color:var(--teal);margin-bottom:6px}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
 /* উপরের মেনু */
