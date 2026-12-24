@@ -50,7 +50,18 @@ function display(nodes, s, e) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-function locate(m, full) {
+// পরে যোগ হওয়া অংশ (লেখকের নাম, "বিস্তারিত") বাদ দিয়ে খোঁজা: পুরোনো দাগ এগুলোর দুপাশ জুড়ে থাকলেও যেন থেকে যায়
+const ADDED = '.poet,.det';
+function locateAcross(m, nodes) {
+  const old = nodes.filter(x => !x.n.parentElement.closest(ADDED)), full = fullText(old);
+  if (old.length === nodes.length) return null;
+  const p = locate(m, full);
+  if (!p) return null;
+  const real = (i, end) => { let pos = 0; for (const x of old) { const len = x.e - x.s; if (end ? i <= pos + len : i < pos + len) return x.s + i - pos; pos += len; } };
+  return [real(p[0]), real(p[1], true)];
+}
+
+function locate(m, full, nodes) {
   if (full.slice(m.s, m.e) === m.q && (full.slice(0, m.s).endsWith(m.pre) || full.startsWith(m.post, m.e))) return [m.s, m.e];
   let best = null;
   for (let i = full.indexOf(m.q); i >= 0; i = full.indexOf(m.q, i + 1)) {
@@ -59,7 +70,7 @@ function locate(m, full) {
     const d = Math.abs(i - m.s);
     if (!best || near > best.near || (near === best.near && d < best.d)) best = { i, near, d };
   }
-  return best && [best.i, best.i + m.q.length];
+  return best ? [best.i, best.i + m.q.length] : nodes ? locateAcross(m, nodes) : null;
 }
 
 const make = (nodes, full, s, e, c, old) => ({ id: old?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7), s, e, c, q: full.slice(s, e), pre: full.slice(Math.max(0, s - CTX), s), post: full.slice(e, e + CTX), d: display(nodes, s, e), at: old?.at || Date.now() });
@@ -73,7 +84,7 @@ function draw() {
   const list = state[route]?.m || [];
   if (list.length) {
     const nodes = textNodes(), full = fullText(nodes);
-    const at = list.map(m => ({ m, p: locate(m, full) })).filter(x => x.p);
+    const at = list.map(m => ({ m, p: locate(m, full, nodes) })).filter(x => x.p);
     for (const { n, s, e } of nodes) {
       for (const { m, p } of at.filter(x => x.p[0] < e && x.p[1] > s).sort((a, b) => b.p[0] - a.p[0])) {
         const a = Math.max(p[0], s) - s, b = Math.min(p[1], e) - s;
@@ -109,7 +120,7 @@ function apply(s, e, c) {
   read();
   const nodes = textNodes(), full = fullText(nodes), page = state[route] || { m: [] };
   const rest = page.m.flatMap(m => {
-    const p = locate(m, full);
+    const p = locate(m, full, nodes);
     if (!p || p[1] <= s || p[0] >= e) return [m];
     return [[p[0], Math.min(s, p[1])], [Math.max(e, p[0]), p[1]]].filter(([a, b]) => b > a && full.slice(a, b).trim()).map(([a, b], i) => make(nodes, full, a, b, m.c, i ? null : m));
   });

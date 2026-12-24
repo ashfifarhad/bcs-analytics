@@ -11,8 +11,8 @@ const hl = (w, p) => {
   return i < 0 ? esc(w) : esc(w.slice(0, i)) + '<em>' + esc(p) + '</em>' + esc(w.slice(i + p.length));
 };
 
-const CARD_TONE = { 'ভুল': 'bad', 'ফাঁদ': 'bad', 'মনে রাখুন': 'mem' };
-const CARD_OPEN = new Set(['সারমর্ম', 'উদাহরণ', 'প্রশ্ন']); // "উত্তর লুকান" চালু থাকলেও এগুলো দেখা যায়
+const CARD_TONE = { 'ভুল': 'bad', 'ফাঁদ': 'bad', 'মনে রাখুন': 'mem', 'বিস্তারিত': 'det' };
+const CARD_OPEN = new Set(['সারমর্ম', 'বিস্তারিত', 'উদাহরণ', 'প্রশ্ন']); // "উত্তর লুকান" চালু থাকলেও এগুলো দেখা যায়
 const cardLine = ([l, v]) => l
   ? `<p${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><b class="lab">${md(l)}:</b> ${CARD_OPEN.has(l) ? md(v) : ans(v)}</p>`
   : `<p class="cont">${ans(v)}</p>`;
@@ -42,6 +42,9 @@ const R = {
 
   // {k:'card', h:'বই বা নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]], f:'<svg>'}: চরিত্র, নিয়ম, প্রশ্ন, সমাধান ইত্যাদি। লেবেল '' হলে আগের লাইনের পরের ধাপ
   card: b => `<article class="blk note-card"><header><h3>${md(b.h)}</h3>${b.s ? `<span>${md(b.s)}</span>` : ''}</header>${b.f ? `<div class="fig" role="img" aria-label="${esc(b.h)}">${b.f}</div>` : ''}${b.x.map(cardLine).join('')}</article>`,
+
+  // {k:'poet', x:'লেখকের নাম', s:'জন্ম-মৃত্যু | পরিচয়'}: এর ঠিক পরের card-গুলো এই লেখকের, একসঙ্গে ঘিরে দেখানো হয়
+  poet: b => `<header class="poet"><h2>${md(b.x)}</h2>${b.s ? `<p>${md(b.s)}</p>` : ''}</header>`,
 
   // {k:'band', x}: পাতার ভেতরে বড় ভাগের শিরোনাম / {k:'note', x}: ছোট নোট
   band: b => `<h2 class="blk blk-band">${md(b.x)}</h2>`,
@@ -82,7 +85,13 @@ const R = {
 };
 
 export function renderBlocks(blocks) {
-  return blocks.map(b => (R[b.k] ? R[b.k](b) : '')).join('');
+  let html = '', open = false;
+  for (const b of blocks) {
+    if (open && b.k !== 'card') { html += '</section>'; open = false; }
+    if (b.k === 'poet') { html += '<section class="blk poet-set">'; open = true; }
+    html += R[b.k] ? R[b.k](b) : '';
+  }
+  return html + (open ? '</section>' : '');
 }
 
 export const countQuiz = blocks => blocks.filter(b => b.k === 'quiz').reduce((a, b) => a + b.x.length, 0);
