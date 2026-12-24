@@ -7,8 +7,8 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const app = () => document.getElementById('app');
 
-// **শব্দ** লিখলে গাঢ় হয়, বাকিটা এস্কেপ করা
-export const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+// **শব্দ** লিখলে গাঢ় হয়, [লেখা](#ঠিকানা) লিখলে সাইটের ভেতরের লিংক, বাকিটা এস্কেপ করা
+export const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#[\w/-]+)\)/g, '<a href="$2">$1</a>');
 
 export const store = {
   get(key, fallback) {
