@@ -1,0 +1,34 @@
+/* দাগানো লেখা, রঙের টুলবার, "আমার দাগ" পাতা */
+.hl-y{background:#ffe066}.hl-g{background:#a5e8a0}.hl-p{background:#ffb3d1}
+mark[class^=hl-]{color:#111827;border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark[class^=hl-] *{color:inherit}
+mark[data-m]{cursor:pointer}
+.selftest .ans:not(.shown) mark{background:none;color:transparent}
+.hl-flash{animation:hl-flash 1.6s ease-out}
+@keyframes hl-flash{0%,60%{outline:3px solid var(--teal);outline-offset:2px}100%{outline:3px solid transparent;outline-offset:2px}}
+.hl-pop,.hl-toast{position:fixed;z-index:40;background:#1d2433;color:#fff;border-radius:14px;box-shadow:0 6px 24px rgb(0 0 0/.3)}
+.hl-pop{display:flex;gap:4px;padding:5px;align-items:center}
+.hl-pop[hidden],.hl-toast[hidden],.hl-pop [hidden]{display:none}
+.hl-pop.dock{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+.hl-pop button{min-width:44px;height:44px;border:0;border-radius:10px;cursor:pointer;font:600 15px "Noto Sans Bengali",system-ui,sans-serif}
+.hl-c{background-clip:content-box;padding:8px}
+.hl-pop .hl-c[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
+.hl-pop .hl-x{background:transparent;color:#fff;padding:0 12px}
+.hl-pop button:hover{filter:brightness(1.08)}
+.hl-pop button:focus-visible,.hl-toast :focus-visible{outline-color:#fff}
+.hl-toast{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 18px;font-size:15px;width:max-content;max-width:calc(100vw - 32px)}
+.hl-toast a,.hl-toast button{color:#b9c8ff;font:inherit;font-weight:600;text-decoration:underline;background:none;border:0;padding:4px 6px;cursor:pointer}
+.mk-bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.mk-bar button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--sf);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.mk-bar button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.mk-bar i{width:16px;height:16px;border-radius:4px}
+.mk-copy{margin-left:auto}
+.mk-page{margin-bottom:16px}
+.mk-page h2{font-size:19px}.mk-page h2 a{text-decoration:none}.mk-page h2 a:hover{color:var(--teal)}
+.mk-page ul{list-style:none;margin:10px 0 0;padding:0}
+.mk-page li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+.mk-page li>a{text-decoration:none;flex:1;padding:6px 0;line-height:1.7;overflow-wrap:anywhere}
+.mk-page li>button{flex:none;font:inherit;font-size:14.5px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--mut);cursor:pointer}
+.mk-page li>button:hover{color:var(--red)}
+.mk-how{margin-top:20px;max-width:640px}.mk-how h2{font-size:20px}.mk-how ol{padding-left:1.4em;margin:12px 0 18px}.mk-how li{padding:4px 0}
+@media print{.hl-pop,.hl-toast{display:none!important}mark[class^=hl-]{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

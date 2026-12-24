@@ -15,6 +15,7 @@
 | `#overview`, `#focus`, `#deep`, `#lit`, `#topics` | প্রশ্ন বিশ্লেষণ |
 | `#bangla`, `#english`, `#bdaffairs` … | বিষয়ভিত্তিক প্রশ্ন বিশ্লেষণ |
 | `#rev` | রিভিশন: বারবার আসা প্রশ্ন, শেষ মুহূর্তের তথ্য, সাম্প্রতিক ঘটনা |
+| `#marks` | আমার দাগ: দাগানো সব লেখা (এই ব্রাউজারে রাখা) |
 
 ## ফোল্ডার
 
@@ -26,6 +27,7 @@ assets/css/analysis.css    বিশ্লেষণ ও রিভিশনের
 assets/js/app.js           রাউটার: ঠিকানা দেখে পাতা আঁকে
 assets/js/lib/util.js      বাংলা অঙ্ক, এস্কেপ, localStorage
 assets/js/lib/progress.js  কোন টপিক শেষ, কুইজের ফল
+assets/js/lib/marks.js     লেখা দাগানো: সিলেকশন, রং, localStorage-এ রাখা
 assets/js/lib/blocks.js    টপিকের ব্লক আঁকা (map, table, time, pairs, quiz …)
 assets/js/pages/           home, learn, analysis, revise
 assets/js/data/subjects.js বিষয়ের তালিকা (নাম, রং, কোন বিশ্লেষণের সাথে যুক্ত)

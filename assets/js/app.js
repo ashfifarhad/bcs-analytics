@@ -3,18 +3,22 @@
 //   #learn, #learn/<বিষয়>, #learn/<বিষয়>/<লেসন>   শেখার পথ
 //   #overview, #focus, #deep, #lit, #topics(-<বিষয়>), #<বিষয়ের id>   প্রশ্ন বিশ্লেষণ
 //   #rev                     রিভিশন
+//   #marks                   আমার দাগ: সব দাগানো লেখা
 import { esc, setTitle } from './lib/util.js';
 import { S } from './data/exam.js';
 import { home } from './pages/home.js';
 import { learnHub, subjectPage, lessonPage } from './pages/learn.js';
 import { overview, detail, focus, deep, topics, lit } from './pages/analysis.js';
 import { rev } from './pages/revise.js';
+import { marksPage } from './pages/marks.js';
+import { mount, unmount } from './lib/marks.js';
 
-const NAV = [['home', 'হোম'], ['learn', 'শিখুন'], ['overview', 'প্রশ্ন বিশ্লেষণ'], ['rev', 'রিভিশন']];
+const NAV = [['home', 'হোম'], ['learn', 'শিখুন'], ['overview', '<span class="wide">প্রশ্ন </span>বিশ্লেষণ'], ['rev', 'রিভিশন'], ['marks', 'আমার দাগ']];
 const ANA = [['overview', 'সারসংক্ষেপ'], ['focus', 'কী আগে পড়বেন'], ['deep', 'বিশেষ বিশ্লেষণ'], ['lit', 'সাহিত্য: কোনটা কতবার'], ['topics', 'গুরুত্বপূর্ণ টপিক']];
 const OLD = { memo: 'learn', spell: 'learn/bngr/spelling' }; // পুরোনো লিংক
 
 function nav(section, sub) {
+  nav.current = section;
   document.getElementById('nav').innerHTML = NAV.map(([id, l]) => `<a href="#${id}" ${id === section ? 'aria-current="page"' : ''}>${l}</a>`).join('');
   const sn = document.getElementById('subnav');
   if (section === 'overview') {
@@ -29,6 +33,7 @@ async function route() {
   if (OLD[id]) { location.replace('#' + OLD[id]); return; }
   const [a, b, c] = id.split('/');
   const s = S.find(x => x.id === a);
+  unmount();
   try {
     if (a === 'learn') { nav('learn'); await (c ? lessonPage(b, c) : b ? subjectPage(b) : learnHub()); }
     else if (a === 'rev') { nav('rev'); rev(); setTitle('প্রিলি রিভিশন'); }
@@ -38,12 +43,16 @@ async function route() {
     else if (a === 'deep') { nav('overview', 'deep'); deep(); setTitle('বিশেষ বিশ্লেষণ'); }
     else if (a === 'lit') { nav('overview', 'lit'); lit(); setTitle('সাহিত্য: কোনটা কতবার'); }
     else if (a === 'topics' || a.startsWith('topics-')) { nav('overview', 'topics'); topics(a.slice(7)); setTitle('গুরুত্বপূর্ণ টপিক'); }
+    else if (a === 'marks') { nav('marks'); marksPage(); }
     else { nav('home'); await home(); }
   } catch (err) {
     console.error(err);
     document.getElementById('app').innerHTML = `<div class="card"><h2>পাতাটি খোলা যায়নি</h2><p class="mut">${esc(err.message)}</p><p><a href="#home">প্রথম পাতায় ফিরুন</a></p></div>`;
   }
   if (!(a === 'deep' && b)) window.scrollTo(0, 0);
+  if ((decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'home') !== id) return; // এর মধ্যে অন্য পাতায় চলে গেছেন
+  // পড়ার পাতাগুলোতে দাগানো চালু; তালিকার পাতায় নয়
+  if (document.getElementById('lbody') || nav.current === 'overview' || nav.current === 'rev') mount(a === 'deep' ? a : id, document.title.replace(' · বিসিএস প্রস্তুতি', ''));
 }
 
 // আলো/অন্ধকার থিম
