@@ -11,7 +11,11 @@ const hl = (w, p) => {
   return i < 0 ? esc(w) : esc(w.slice(0, i)) + '<em>' + esc(p) + '</em>' + esc(w.slice(i + p.length));
 };
 
-const CARD_TONE = { 'ভুল': 'bad', 'মনে রাখুন': 'mem' };
+const CARD_TONE = { 'ভুল': 'bad', 'ফাঁদ': 'bad', 'মনে রাখুন': 'mem' };
+const CARD_OPEN = new Set(['সারমর্ম', 'উদাহরণ', 'প্রশ্ন']); // "উত্তর লুকান" চালু থাকলেও এগুলো দেখা যায়
+const cardLine = ([l, v]) => l
+  ? `<p${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><b class="lab">${md(l)}:</b> ${CARD_OPEN.has(l) ? md(v) : ans(v)}</p>`
+  : `<p class="cont">${ans(v)}</p>`;
 
 const R = {
   // {k:'p', x:'লেখা'}
@@ -36,8 +40,8 @@ const R = {
   // {k:'count', h, x:[[নাম, সংখ্যা]], n:'নোট'}: সংখ্যার তুলনা, আনুভূমিক বারে
   count: b => { const max = Math.max(...b.x.map(r => r[1])); return `<section class="blk card">${head(b.h)}<ul class="count">${b.x.map(([l, v]) => `<li><span>${md(l)}</span><span class="track"><i style="width:${(v / max) * 100}%"></i></span><b>${bn(v.toLocaleString('en-IN'))}</b></li>`).join('')}</ul>${b.n ? `<p class="src">${md(b.n)}</p>` : ''}</section>`; },
 
-  // {k:'card', h:'বই বা নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]]}: চরিত্র, সারমর্ম, নিয়ম, ভুল, উদাহরণ ইত্যাদি
-  card: b => `<article class="blk note-card"><header><h3>${md(b.h)}</h3>${b.s ? `<span>${md(b.s)}</span>` : ''}</header>${b.x.map(([l, v]) => `<p${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><b class="lab">${md(l)}:</b> ${l === 'সারমর্ম' || l === 'উদাহরণ' ? md(v) : ans(v)}</p>`).join('')}</article>`,
+  // {k:'card', h:'বই বা নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]], f:'<svg>'}: চরিত্র, নিয়ম, প্রশ্ন, সমাধান ইত্যাদি। লেবেল '' হলে আগের লাইনের পরের ধাপ
+  card: b => `<article class="blk note-card"><header><h3>${md(b.h)}</h3>${b.s ? `<span>${md(b.s)}</span>` : ''}</header>${b.f ? `<div class="fig" role="img" aria-label="${esc(b.h)}">${b.f}</div>` : ''}${b.x.map(cardLine).join('')}</article>`,
 
   // {k:'band', x}: পাতার ভেতরে বড় ভাগের শিরোনাম / {k:'note', x}: ছোট নোট
   band: b => `<h2 class="blk blk-band">${md(b.x)}</h2>`,
