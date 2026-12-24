@@ -10,8 +10,8 @@ export const SUBJECTS = [
   { id: 'geo', name: 'ভূগোল, পরিবেশ ও দুর্যোগ', en: 'Geography', color: '#d39b32', ana: 'geo', glyph: 'ভূ', desc: 'বাংলাদেশের ভূপ্রকৃতি, নদী, বায়ুমণ্ডল, প্রণালী, দুর্যোগ' },
   { id: 'sci', name: 'সাধারণ বিজ্ঞান', en: 'General Science', color: '#2f8f83', ana: 'science', glyph: 'বি', desc: 'মানবদেহ, পুষ্টি, রসায়ন, পদার্থ, প্রযুক্তির নীতি' },
   { id: 'ict', name: 'কম্পিউটার ও আইসিটি', en: 'ICT', color: '#4c6fa8', ana: 'ict', glyph: 'আই', desc: 'সংখ্যা পদ্ধতি, নেটওয়ার্ক, হার্ডওয়্যার, সাইবার নিরাপত্তা' },
-  { id: 'math', name: 'গাণিতিক যুক্তি', en: 'Mathematics', color: '#a0522d', ana: 'math', glyph: 'গ', desc: 'শতকরা, অনুপাত, বীজগণিত, জ্যামিতি, সেট, শর্টকাট' },
-  { id: 'mental', name: 'মানসিক দক্ষতা', en: 'Mental Ability', color: '#7a6a3a', ana: 'math', glyph: 'মা', desc: 'সিরিজ, ঘড়ি-ক্যালেন্ডার, দিক, রক্তের সম্পর্ক, কোডিং' },
+  { id: 'math', name: 'গাণিতিক যুক্তি', en: 'Mathematics', color: '#a0522d', ana: 'math', glyph: 'গ', desc: 'সূত্র ও সমীকরণ, শতকরা, মুনাফা, লগ, বিন্যাস ও সম্ভাবনা, জ্যামিতি; সমাধান, শর্টকাট ও লিখিতের নমুনা' },
+  { id: 'mental', name: 'মানসিক দক্ষতা', en: 'Mental Ability', color: '#7a6a3a', ana: 'math', glyph: 'মা', desc: 'ধারা, কোডিং, ধাঁধা, ঘড়ি ও ক্যালেন্ডার, চিত্র, দিক, রক্তের সম্পর্ক, যৌক্তিক সিদ্ধান্ত' },
   { id: 'eth', name: 'নৈতিকতা, মূল্যবোধ ও সুশাসন', en: 'Ethics', color: '#6b7f3a', ana: 'ethics', glyph: 'নৈ', desc: 'দার্শনিক, মূল্যবোধ, সুশাসন, শুদ্ধাচার, প্রতিষ্ঠান' },
 ];
 
