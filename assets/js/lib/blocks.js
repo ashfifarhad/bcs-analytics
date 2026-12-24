@@ -4,6 +4,7 @@ import { bn, esc, md } from './util.js';
 
 const head = h => (h ? `<h3 class="blk-h">${md(h)}</h3>` : '');
 const ans = s => `<span class="ans" tabindex="0">${md(s)}</span>`;
+const cell = s => { const [m, n] = s.split('\n'); return ans(m) + (n ? `<small class="mn">${md(n)}</small>` : ''); };
 const hl = (w, p) => {
   if (!p) return esc(w);
   const i = w.indexOf(p);
@@ -23,9 +24,19 @@ const R = {
   // {k:'facts', h, x:[[প্রশ্ন/বিষয়, উত্তর]]}
   facts: b => `<section class="blk card">${head(b.h)}<dl class="kv">${b.x.map(([k, v]) => `<dt>${md(k)}</dt><dd>${ans(v)}</dd>`).join('')}</dl></section>`,
 
-  // {k:'table', h, c:[কলাম], r:[[সারি]], n:'নোট'}
-  table: b => `<section class="blk card">${head(b.h)}<div class="scroll"><table class="tbl"><thead><tr>${b.c.map(c => `<th>${md(c)}</th>`).join('')}</tr></thead>
-    <tbody>${b.r.map(r => `<tr>${r.map((c, i) => `<td>${i ? ans(c) : md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${b.n ? `<p class="src">${md(b.n)}</p>` : ''}</section>`,
+  // {k:'table', h, c:[কলাম], r:[[সারি]], n:'নোট', nb:1 হলে প্রথম কলাম গাঢ় নয়}। ঘরে \n দিলে পরের অংশ ছোট নোট হয়
+  table: b => `<section class="blk card">${head(b.h)}<div class="scroll"><table class="tbl${b.nb ? ' nb' : ''}${b.c.length > 3 ? ' wide' : ''}"><thead><tr>${b.c.map(c => `<th>${md(c)}</th>`).join('')}</tr></thead>
+    <tbody>${b.r.map(r => `<tr>${r.map((c, i) => `<td>${i ? cell(c) : md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${b.n ? `<p class="src">${md(b.n)}</p>` : ''}</section>`,
+
+  // {k:'gloss', h, x:[[শব্দ, অর্থ]]}: লম্বা তালিকা, দুই কলামে
+  gloss: b => `<section class="blk card">${head(b.h)}<dl class="gloss">${b.x.map(([w, m]) => `<div><dt>${md(w)}</dt><dd>${ans(m)}</dd></div>`).join('')}</dl></section>`,
+
+  // {k:'count', h, x:[[নাম, সংখ্যা]], n:'নোট'}: সংখ্যার তুলনা, আনুভূমিক বারে
+  count: b => { const max = Math.max(...b.x.map(r => r[1])); return `<section class="blk card">${head(b.h)}<ul class="count">${b.x.map(([l, v]) => `<li><span>${md(l)}</span><span class="track"><i style="width:${(v / max) * 100}%"></i></span><b>${bn(v.toLocaleString('en-IN'))}</b></li>`).join('')}</ul>${b.n ? `<p class="src">${md(b.n)}</p>` : ''}</section>`; },
+
+  // {k:'band', x}: পাতার ভেতরে বড় ভাগের শিরোনাম / {k:'note', x}: ছোট নোট
+  band: b => `<h2 class="blk blk-band">${md(b.x)}</h2>`,
+  note: b => `<p class="src note-l">${md(b.x)}</p>`,
 
   // {k:'time', h, x:[[সাল, ঘটনা]]}
   time: b => `<section class="blk card">${head(b.h)}<ol class="tl">${b.x.map(([y, t]) => `<li><b>${md(y)}</b><span>${ans(t)}</span></li>`).join('')}</ol></section>`,

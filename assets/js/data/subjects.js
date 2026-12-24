@@ -2,7 +2,7 @@
 // ana = বিশ্লেষণের কোন পাতার সাথে যুক্ত (data/exam.js-এর S.id)
 export const SUBJECTS = [
   { id: 'bnlit', name: 'বাংলা সাহিত্য', en: 'Bangla Literature', color: '#c9452f', ana: 'bangla', glyph: 'সা', desc: 'চর্যাপদ থেকে মুক্তিযুদ্ধের সাহিত্য: যুগ, লেখক, বই, পত্রিকা' },
-  { id: 'bngr', name: 'বাংলা ভাষা ও ব্যাকরণ', en: 'Bangla Grammar', color: '#b5677d', ana: 'bangla', glyph: 'ব্যা', desc: 'বানান, সন্ধি, সমাস, শব্দ, বাক্যশুদ্ধি, প্রতিশব্দ' },
+  { id: 'bngr', name: 'বাংলা ভাষা ও ব্যাকরণ', en: 'Bangla Grammar', color: '#b5677d', ana: 'bangla', glyph: 'ব্যা', desc: 'বানান ও বাক্য শুদ্ধি, বাগধারা, সমাস, সন্ধি, কারক, বিসিএস লিখিতের উত্তর' },
   { id: 'enlit', name: 'English Literature', en: 'English Literature', color: '#1f4f5b', ana: 'english', glyph: 'Li', desc: 'যুগ, Shakespeare, Romantic থেকে Modern, উক্তি ও টার্ম' },
   { id: 'enlang', name: 'English Language', en: 'English Language', color: '#5f9aa8', ana: 'english', glyph: 'En', desc: 'শব্দমূল, synonym-antonym, grammar, idioms' },
   { id: 'bd', name: 'বাংলাদেশ বিষয়াবলি', en: 'Bangladesh Affairs', color: '#3f7d4e', ana: 'bdaffairs', glyph: 'বা', desc: 'ইতিহাস, মুক্তিযুদ্ধ, সংবিধান, অর্থনীতি, চুক্তি' },
