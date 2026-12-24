@@ -24,6 +24,7 @@ small{font-size:14.5px}
 .brand i{width:10px;height:10px;border-radius:50%;background:var(--deep);font-size:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
 .mainnav{display:flex;gap:4px;flex:1;justify-content:center;overflow-x:auto;scrollbar-width:none}
 .mainnav a{flex:none;text-decoration:none;font-weight:600;font-size:15.5px;padding:7px 14px;border-radius:10px;color:var(--mut);min-height:40px;display:flex;align-items:center}
+.mainnav a{white-space:pre}
 .mainnav a:hover{color:var(--ink);background:var(--sf2)}
 .mainnav a[aria-current]{color:var(--teal);box-shadow:inset 0 -2px 0 var(--teal);border-radius:0}
 .iconbtn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;font-size:18px;display:grid;place-items:center}
@@ -37,5 +38,5 @@ main{padding:28px 0 70px}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14.5px;color:var(--mut)}
 footer a{color:var(--teal)}
 footer p+p{margin-top:8px}
-@media(max-width:640px){.brand span{display:none}.brand i{width:14px;height:14px}.top>.wrap{gap:6px}.mainnav{justify-content:flex-start}.mainnav a{padding:6px 10px;font-size:15px}}
+@media(max-width:640px){.brand,.mainnav .wide{display:none}.top>.wrap{gap:4px;padding:0 12px}.mainnav{justify-content:flex-start;gap:0}.mainnav a{padding:6px 6px;font-size:15px}}
 @media print{.top,footer,.lside,.ldone,.pn,.toggle{display:none!important}}
