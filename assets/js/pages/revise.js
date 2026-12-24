@@ -1,6 +1,6 @@
 // প্রিলি রিভিশন: বারবার আসা প্রশ্ন, শেষ মুহূর্তের তথ্য (টিক দেওয়া যায়), সাম্প্রতিক ঘটনা
 import { bn, esc } from '../lib/util.js';
-import { REP, LAST, NOW } from '../data/revise.js';
+import { REP, LAST, NOW, NOW_ASOF } from '../data/revise.js';
 
 const app = document.getElementById('app');
 
@@ -15,7 +15,7 @@ export function rev(){
   <div class="band">
     <div><div class="eyebrow">প্রিলির আগে শেষবার</div>
       <h1>যা <span class="hi">বারবার আসে</span>, আর যা না জানলেই নয়</h1>
-      <p>১২টি প্রশ্নপত্র গুনে একাধিকবার আসা প্রশ্ন, প্রতিটি বিষয়ের শেষ মুহূর্তের তথ্য আর ২০২৫–২৬ সালের সাম্প্রতিক ঘটনা।</p></div>
+      <p>১২টি প্রশ্নপত্র গুনে একাধিকবার আসা প্রশ্ন, প্রতিটি বিষয়ের শেষ মুহূর্তের তথ্য আর সাম্প্রতিক ঘটনা।</p></div>
     <div class="kp">
       <div><b>${bn(REP.length)}</b><span>বারবার আসা সাহিত্যের প্রশ্ন</span></div>
       <div><b>${bn(allN)}</b><span>শেষ মুহূর্তের তথ্য</span></div>
@@ -29,8 +29,8 @@ export function rev(){
   <div class="sec"><div class="qhead"><h2 style="font-size:clamp(22px,3vw,30px)">শেষ মুহূর্তের তথ্য</h2>
     <div class="filters" id="rs" role="group" aria-label="বিষয়">${subs.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${s===rstate.sub}">${esc(s)}</button>`).join('')}</div></div>
     <div class="card"><ul class="chk" id="rl"></ul><div class="src">টিক দিলে এই ব্রাউজারে মনে রাখা হয়।</div></div></div>
-  <div class="sec"><div class="sech"><h2>সাম্প্রতিক ঘটনা ২০২৫–২৬</h2><span class="mut">ডিসেম্বর ২০২৬ পর্যন্ত যাচাই করা</span></div>
-    <div class="card"><ul class="facts">${NOW.map(n=>`<li><span>${esc(n[1])}${n[2]?`<br><span class="mut" style="font-size:14.5px">${esc(n[2])}</span>`:''}</span><span class="tag">${esc(n[0])}</span></li>`).join('')}</ul></div></div>
+  <div class="sec"><div class="sech"><h2>সাম্প্রতিক ঘটনা</h2><span class="mut">সর্বশেষ হালনাগাদ: ${esc(NOW_ASOF)}</span></div>
+    <div class="card"><ul class="facts">${NOW.map(n=>`<li><span>${esc(n[1])}${n[2]?`<br><span class="mut" style="font-size:14.5px">${esc(n[2])}</span>`:''}${n[3]?` <a href="${esc(n[3])}" target="_blank" rel="noopener" style="font-size:14.5px">সূত্র</a>`:''}</span><span class="tag">${esc(n[0])}</span></li>`).join('')}</ul></div></div>
   <div class="note">বারবার আসা প্রশ্নের তালিকা প্রকৃত প্রশ্নপত্র থেকে। শেষ মুহূর্তের তথ্য পাঠ্যবই ও সরকারি সূত্রের প্রচলিত তথ্য। সাম্প্রতিক ঘটনা সংবাদমাধ্যম থেকে যাচাই করা; পরীক্ষার আগের সপ্তাহে আরেকবার মিলিয়ে নিন।</div>`;
   const rl=document.getElementById('rl');
   const draw=()=>{rl.innerHTML=LAST[rstate.sub].map((f,i)=>{const k=rstate.sub+'|'+i;return `<li><label><input type="checkbox" data-k="${esc(k)}" ${rstate.done[k]?'checked':''}> <span>${esc(f)}</span></label></li>`}).join('');};
