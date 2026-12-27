@@ -17,6 +17,10 @@ const cardLine = ([l, v]) => l
   ? `<p${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><b class="lab">${md(l)}:</b> ${CARD_OPEN.has(l) ? md(v) : ans(v)}</p>`
   : `<p class="cont">${ans(v)}</p>`;
 
+// grid এর ঘর: \n দিলে নতুন লাইন, শেষ লাইন ( দিয়ে শুরু হলে ছোট লাল লেখা (পরীক্ষার নাম)
+const gridCell = s => s.split('\n').map(x => (x.startsWith('(') ? `<small class="ze">${md(x)}</small>` : `<span>${md(x)}</span>`)).join('');
+const EXAM_COL = 'পরীক্ষার নাম ও সাল';
+
 const R = {
   // {k:'p', x:'লেখা'}
   p: b => `<p class="lead">${md(b.x)}</p>`,
@@ -78,6 +82,18 @@ const R = {
 
   // {k:'terms', x:[[অংশ, টার্ম, ইংরেজি, মানে, তথ্য, যে প্রশ্নে লিখবেন]]}
   terms: b => `<section class="blk">${head(b.h)}<div class="terms">${b.x.map(w => `<article class="term"><div class="tg"><span>${esc(w[0])}</span></div><h3>${esc(w[1])}</h3><div class="en">${esc(w[2])}</div><p>${esc(w[3])}</p><dl><dt>তথ্য</dt><dd>${esc(w[4])}</dd><dt>যে প্রশ্নে লিখবেন</dt><dd>${esc(w[5])}</dd></dl></article>`).join('')}</div></section>`,
+
+  // রঙে সাজানো নোট: কালো শিরোনাম (bar), ধূসর গুচ্ছ-শিরোনাম (grp), সূত্রের বাক্স (key), হলুদ সংশোধন (fix), সাধারণ লেখা (say, n:1 হলে ধাপ)
+  // {k:'bar', x} / {k:'grp', x} / {k:'key', x} / {k:'fix', x} / {k:'say', x:['লেখা'], n}
+  bar: b => `<h2 class="blk nb-bar">${md(b.x)}</h2>`,
+  grp: b => `<h3 class="blk nb-grp">${md(b.x)}</h3>`,
+  key: b => `<p class="blk nb-key">${md(b.x)}</p>`,
+  fix: b => `<p class="blk nb-fix">${md(b.x)}</p>`,
+  say: b => { const t = b.n ? 'ol' : 'ul'; return b.x.length > 1 ? `<${t} class="blk nb-say">${b.x.map(x => `<li>${md(x)}</li>`).join('')}</${t}>` : `<p class="blk nb-say">${md(b.x[0])}</p>`; },
+
+  // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই}: ক্রম ও মূল শব্দ লাল
+  grid: b => `<div class="blk nb-wrap" tabindex="0" role="region" aria-label="${esc(b.c[1])}"><table class="nb-grid c${b.c.length}${b.nr ? ' nr' : ''}"><thead><tr>${b.c.map((c, i) => `<th scope="col"${b.w && b.w[i] ? ` style="width:${b.w[i]}%"` : ''}>${md(c)}</th>`).join('')}</tr></thead>
+    <tbody>${b.r.map(r => `<tr>${r.map((c, i) => (b.nr ? `<td>${md(c)}</td>` : i === 0 ? `<td class="s">${esc(c)}</td>` : i === 1 ? `<td class="r">${md(c)}</td>` : b.c[i] === EXAM_COL ? `<td class="z">${md(c)}</td>` : `<td>${c ? `<div class="ans" tabindex="0">${gridCell(c)}</div>` : ''}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`,
 
   // {k:'quiz', x:[[প্রশ্ন, [বিকল্প], সঠিক সূচক, ব্যাখ্যা]]}
   quiz: b => `<section class="blk quizset" data-n="${b.x.length}"><div class="quiz-h"><h3>নিজেকে যাচাই</h3><span class="score">০ / ${bn(b.x.length)}</span></div>
