@@ -19,7 +19,18 @@ const cardLine = ([l, v]) => l
 
 // grid এর ঘর: \n দিলে নতুন লাইন, শেষ লাইন ( দিয়ে শুরু হলে ছোট লাল লেখা (পরীক্ষার নাম)
 const gridCell = s => s.split('\n').map(x => (x.startsWith('(') ? `<small class="ze">${md(x)}</small>` : `<span>${md(x)}</span>`)).join('');
-const EXAM_COL = 'পরীক্ষার নাম ও সাল';
+const EXAM_COL = new Set(['পরীক্ষার নাম ও সাল', 'কোথায় এসেছে']);
+
+const gridTd = (b, c, i) => {
+  if (b.nr) return `<td>${md(c)}</td>`;
+  if (i === 0) return `<td class="s">${esc(c)}</td>`;
+  const key = i === (b.kc || 1);
+  if (i === 1) return `<td${key ? ' class="r"' : ''}>${md(c)}</td>`;
+  if (EXAM_COL.has(b.c[i])) return `<td class="z">${md(c)}</td>`;
+  return `<td${key ? ' class="r"' : ''}>${c ? `<div class="ans" tabindex="0">${gridCell(c)}</div>` : ''}</td>`;
+};
+const gridTable = (b, rows) => `<div class="blk nb-wrap" tabindex="0" role="region" aria-label="${esc(b.c[1])}"><table class="nb-grid c${b.c.length}${b.nr ? ' nr' : ''}${b.fit ? ' fit' : ''}"><thead><tr>${b.c.map((c, i) => `<th scope="col"${b.w && b.w[i] ? ` style="width:${b.w[i]}%"` : ''}>${md(c)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map((c, i) => gridTd(b, c, i)).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 const R = {
   // {k:'p', x:'লেখা'}
@@ -91,9 +102,18 @@ const R = {
   fix: b => `<p class="blk nb-fix">${md(b.x)}</p>`,
   say: b => { const t = b.n ? 'ol' : 'ul'; return b.x.length > 1 ? `<${t} class="blk nb-say">${b.x.map(x => `<li>${md(x)}</li>`).join('')}</${t}>` : `<p class="blk nb-say">${md(b.x[0])}</p>`; },
 
-  // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই}: ক্রম ও মূল শব্দ লাল
-  grid: b => `<div class="blk nb-wrap" tabindex="0" role="region" aria-label="${esc(b.c[1])}"><table class="nb-grid c${b.c.length}${b.nr ? ' nr' : ''}"><thead><tr>${b.c.map((c, i) => `<th scope="col"${b.w && b.w[i] ? ` style="width:${b.w[i]}%"` : ''}>${md(c)}</th>`).join('')}</tr></thead>
-    <tbody>${b.r.map(r => `<tr>${r.map((c, i) => (b.nr ? `<td>${md(c)}</td>` : i === 0 ? `<td class="s">${esc(c)}</td>` : i === 1 ? `<td class="r">${md(c)}</td>` : b.c[i] === EXAM_COL ? `<td class="z">${md(c)}</td>` : `<td>${c ? `<div class="ans" tabindex="0">${gridCell(c)}</div>` : ''}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`,
+  // {k:'rule', h:'নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]]}: ব্যাকরণের নিয়ম, ধূসর শিরোনামের নিচে লেবেল আর লেখার ছক
+  rule: b => `<h3 class="blk nb-grp">${md(b.h)}${b.s ? ` <small>${md(b.s)}</small>` : ''}</h3><div class="blk nb-wrap"><table class="nb-grid nb-rule"><tbody>${b.x.map(([l, v]) => `<tr${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><th scope="row">${md(l)}</th><td>${CARD_OPEN.has(l) ? md(v) : ans(v)}</td></tr>`).join('')}</tbody></table></div>`,
+
+  // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই, kc: মূল শব্দের কলাম (না দিলে ১), fit:1 হলে ফোনে পাশে সরাতে হয় না,
+  //  two:1 হলে এক সারিতে দুটি করে, ফোনে একটি করে; কলাম তিনটি হতে হবে}: ক্রম ও মূল শব্দ লাল
+  grid: b => {
+    if (!b.two) return gridTable(b, b.r);
+    const pairs = b.r.flatMap((r, i) => (i % 2 ? [] : [[r, b.r[i + 1]]]));
+    const th = b.c.map(c => `<th scope="col">${md(c)}</th>`).join('');
+    return `<div class="blk nb-wrap"><table class="nb-grid nb-two"><thead><tr>${th}${th}</tr></thead>
+    <tbody>${pairs.map(p => `<tr>${p.map(r => (r || b.c.map(() => '')).map((c, i) => gridTd(b, c, i)).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
+  },
 
   // {k:'quiz', x:[[প্রশ্ন, [বিকল্প], সঠিক সূচক, ব্যাখ্যা]]}
   quiz: b => `<section class="blk quizset" data-n="${b.x.length}"><div class="quiz-h"><h3>নিজেকে যাচাই</h3><span class="score">০ / ${bn(b.x.length)}</span></div>

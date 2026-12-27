@@ -61,6 +61,7 @@ function locateAcross(m, nodes) {
   return [real(p[0]), real(p[1], true)];
 }
 
+const WORD = /[\p{L}\p{M}]/u;
 function locate(m, full, nodes) {
   if (full.slice(m.s, m.e) === m.q && (full.slice(0, m.s).endsWith(m.pre) || full.startsWith(m.post, m.e))) return [m.s, m.e];
   let best = null;
@@ -69,6 +70,11 @@ function locate(m, full, nodes) {
     if (!near && m.q.length < CTX) continue; // ছোট শব্দ অন্য জায়গায় মিললে ভুল দাগ পড়বে
     const d = Math.abs(i - m.s);
     if (!best || near > best.near || (near === best.near && d < best.d)) best = { i, near, d };
+  }
+  if (!best) { // আশপাশের লেখা বদলে গেলেও ছোট শব্দটি পাতায় একবারই থাকলে সেটিই
+    const at = [];
+    for (let i = full.indexOf(m.q); i >= 0; i = full.indexOf(m.q, i + 1)) if (!WORD.test(full[i - 1] || ' ') || !WORD.test(m.q[0])) at.push(i);
+    if (at.length === 1 && m.q.trim().length > 2) best = { i: at[0] };
   }
   return best ? [best.i, best.i + m.q.length] : nodes ? locateAcross(m, nodes) : null;
 }
@@ -84,7 +90,11 @@ function draw() {
   const list = state[route]?.m || [];
   if (list.length) {
     const nodes = textNodes(), full = fullText(nodes);
-    const at = list.map(m => ({ m, p: locate(m, full, nodes) })).filter(x => x.p);
+    const at = []; // লম্বা দাগ আগে; পাতা বদলে দুটি দাগ এক জায়গায় পড়লে ছোটটি আঁকা হয় না
+    for (const m of [...list].sort((a, b) => b.q.length - a.q.length)) {
+      const p = locate(m, full, nodes);
+      if (p && !at.some(x => x.p[0] < p[1] && x.p[1] > p[0])) at.push({ m, p });
+    }
     for (const { n, s, e } of nodes) {
       for (const { m, p } of at.filter(x => x.p[0] < e && x.p[1] > s).sort((a, b) => b.p[0] - a.p[0])) {
         const a = Math.max(p[0], s) - s, b = Math.min(p[1], e) - s;
