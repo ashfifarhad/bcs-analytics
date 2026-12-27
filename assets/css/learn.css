@@ -40,8 +40,8 @@
 .hero2-s b{display:block;font-size:34px;line-height:1.05;color:var(--teal)}
 .hero2-s span{font-size:14.5px;color:var(--mut)}
 .insight{display:flex;gap:18px;align-items:center;text-decoration:none;background:var(--deep);color:#fff;border:0}
-.bignum{font-size:54px;line-height:1;color:#ffd27a}
-.insight span{color:#d5e6e9}
+.bignum{flex:none;white-space:nowrap;font-size:54px;line-height:1;color:#ffd27a}
+.insight span{min-width:0;color:#d5e6e9}
 .qlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .qlinks a{text-decoration:none;padding:14px 16px}
 .qlinks small{display:block;color:var(--mut);font-size:14px}
