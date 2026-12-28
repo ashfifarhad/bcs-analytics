@@ -384,3 +384,26 @@ sup,sub{font-size:.72em;line-height:0}
   .nb-grid.nb-bank .bk-n{grid-row:1/span 3;border-left:0;border-bottom:0}.nb-bank td.r::before{content:"উত্তর: ";color:var(--ink);font-weight:500}}
 @media print{.bk-g,.bk-f,.nb-wq h4,.nb-wq>p{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .selftest .nb-bank .ans:not(.shown) :is(.bk-v,.bk-f){color:transparent}
+/* রচনার বাক্যের ছাঁচ (frame) ও লেখার ছক (grid fw) */
+.fr-s{color:var(--bk-blue)}.fr-b{color:var(--mut);font-size:15px;line-height:1.55}
+.lbody .nb-fr{border:1px solid var(--nb-line);background:var(--sf);margin:0;line-height:1.6}
+.lbody .nb-grp+.nb-fr{border-top:0}
+.lbody .nb-fr p{margin:0;max-width:none}.nb-fr b{color:var(--nb-red)}
+.nb-fr h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;padding:7px 12px;background:var(--nb-head);font-size:17px;line-height:1.5}
+.fr-n{background:#c00000;color:#fff;border-radius:4px;padding:0 9px}
+.nb-fr .fr-k{margin-left:auto;color:var(--bk-blue);font-size:14px}
+.nb-fr>:not(h4){padding:8px 12px;border-top:1px solid var(--nb-line)}
+.nb-fr .fr-f{background:light-dark(#eef4fb,#1b2c40);font-weight:700;font-size:18px}
+.nb-fr .fr-e{background:light-dark(#eaf4e6,#223524)}
+.nb-fr small{display:block;color:var(--mut);font-size:14px;font-weight:700}
+.nb-fw .e{color:var(--bk-blue)}.nb-fw td b{color:var(--nb-red)}.nb-fw td{vertical-align:top}
+.selftest .nb-fr .ans:not(.shown) .fr-s,.selftest .nb-fw .ans:not(.shown) :is(.fr-s,.fr-b){color:transparent}
+@media(max-width:700px){
+  .nb-grid.nb-fw{min-width:0}.nb-fw,.nb-fw tbody{display:block}.nb-fw thead{display:none}
+  .nb-fw tr{display:grid;grid-template-columns:42px minmax(0,1fr);border-bottom:2px solid var(--nb-line)}.nb-fw tr:last-child{border-bottom:0}
+  .nb-grid.nb-fw td{border-width:0 0 0 1px;padding:4px 10px}.nb-grid.nb-fw .s{grid-row:1/span 6;width:auto;border-left:0}
+  .nb-fw td:not(.s){grid-column:2}.nb-fw td.no{display:none}
+  .nb-fw td:nth-child(n+3)::before{content:attr(data-l) ": ";color:var(--mut);font-weight:500;font-size:14px}}
+@media print{.fr-n,.fr-f,.fr-e,.nb-fr h4{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:700px){.nb-grid.nb-fw .ans,.nb-grid.nb-fw .ans>span{display:inline}.lbody .nb-wrap:has(>.nb-fw){border:1px solid var(--nb-line)}.lbody :is(.nb-grp,.nb-key,.nb-bar)+.nb-wrap:has(>.nb-fw){border-top:0}}
+@media(max-width:640px){.lbody .nb-wrap:has(>.nb-bank){border:1px solid var(--nb-line)}.lbody .nb-grp+.nb-wrap:has(>.nb-bank){border-top:0}}
