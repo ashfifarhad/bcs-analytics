@@ -12,7 +12,7 @@ const ring = (done, total, color) => {
   return `<svg class="ring" viewBox="0 0 52 52" role="img" aria-label="${bn(done)} / ${bn(total)} লেসন শেষ"><circle cx="26" cy="26" r="${r}" class="ring-bg"/><circle cx="26" cy="26" r="${r}" stroke="${color}" stroke-dasharray="${(p * c).toFixed(1)} ${c.toFixed(1)}" class="ring-fg"/><text x="26" y="30" text-anchor="middle">${bn(Math.round(p * 100))}%</text></svg>`;
 };
 const bar = (done, total, color) => `<span class="pbar"><i style="width:${total ? (done / total) * 100 : 0}%;background:${color}"></i></span>`;
-const KINDS = { map: 'মাইন্ড ম্যাপ', table: 'ছক', time: 'টাইমলাইন', pairs: 'ফ্ল্যাশকার্ড', rule: 'নিয়ম', steps: 'ধাপে ধাপে', compare: 'তুলনা', terms: 'লিখিতের টার্ম', facts: 'তথ্য' };
+const KINDS = { map: 'মাইন্ড ম্যাপ', table: 'ছক', grid: 'ছক', time: 'টাইমলাইন', pairs: 'ফ্ল্যাশকার্ড', rtable: 'নিয়ম', steps: 'ধাপে ধাপে', compare: 'তুলনা', terms: 'লিখিতের টার্ম', facts: 'তথ্য' };
 const kinds = l => [...new Set(l.b.map(b => KINDS[b.k]).filter(Boolean))].slice(0, 3);
 
 export const METHODS = [
