@@ -102,8 +102,8 @@ const R = {
   fix: b => `<p class="blk nb-fix">${md(b.x)}</p>`,
   say: b => { const t = b.n ? 'ol' : 'ul'; return b.x.length > 1 ? `<${t} class="blk nb-say">${b.x.map(x => `<li>${md(x)}</li>`).join('')}</${t}>` : `<p class="blk nb-say">${md(b.x[0])}</p>`; },
 
-  // {k:'rule', h:'নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]]}: ব্যাকরণের নিয়ম, ধূসর শিরোনামের নিচে লেবেল আর লেখার ছক
-  rule: b => `<h3 class="blk nb-grp">${md(b.h)}${b.s ? ` <small>${md(b.s)}</small>` : ''}</h3><div class="blk nb-wrap"><table class="nb-grid nb-rule"><tbody>${b.x.map(([l, v]) => `<tr${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><th scope="row">${md(l)}</th><td>${CARD_OPEN.has(l) ? md(v) : ans(v)}</td></tr>`).join('')}</tbody></table></div>`,
+  // {k:'rtable', h:'নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]]}: ব্যাকরণের নিয়ম, ধূসর শিরোনামের নিচে লেবেল আর লেখার ছক
+  rtable: b => `<h3 class="blk nb-grp">${md(b.h)}${b.s ? ` <small>${md(b.s)}</small>` : ''}</h3><div class="blk nb-wrap"><table class="nb-grid nb-rule"><tbody>${b.x.map(([l, v]) => `<tr${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><th scope="row">${md(l)}</th><td>${CARD_OPEN.has(l) ? md(v) : ans(v)}</td></tr>`).join('')}</tbody></table></div>`,
 
   // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই, kc: মূল শব্দের কলাম (না দিলে ১), fit:1 হলে ফোনে পাশে সরাতে হয় না,
   //  two:1 হলে এক সারিতে দুটি করে, ফোনে একটি করে; কলাম তিনটি হতে হবে}: ক্রম ও মূল শব্দ লাল
