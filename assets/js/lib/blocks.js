@@ -11,7 +11,7 @@ const hl = (w, p) => {
   return i < 0 ? esc(w) : esc(w.slice(0, i)) + '<em>' + esc(p) + '</em>' + esc(w.slice(i + p.length));
 };
 
-const CARD_TONE = { 'ভুল': 'bad', 'ফাঁদ': 'bad', 'মনে রাখুন': 'mem', 'বিস্তারিত': 'det' };
+const CARD_TONE = { 'ভুল': 'bad', 'ফাঁদ': 'bad', 'মনে রাখুন': 'mem', 'সাবধান': 'mem', 'বিস্তারিত': 'det' };
 const CARD_OPEN = new Set(['সারমর্ম', 'বিস্তারিত', 'উদাহরণ', 'প্রশ্ন']); // "উত্তর লুকান" চালু থাকলেও এগুলো দেখা যায়
 const cardLine = ([l, v]) => l
   ? `<p${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><b class="lab">${md(l)}:</b> ${CARD_OPEN.has(l) ? md(v) : ans(v)}</p>`
@@ -58,7 +58,7 @@ const R = {
   // {k:'card', h:'বই বা নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]], f:'<svg>'}: চরিত্র, নিয়ম, প্রশ্ন, সমাধান ইত্যাদি। লেবেল '' হলে আগের লাইনের পরের ধাপ
   card: b => `<article class="blk note-card"><header><h3>${md(b.h)}</h3>${b.s ? `<span>${md(b.s)}</span>` : ''}</header>${b.f ? `<div class="fig" role="img" aria-label="${esc(b.h)}">${b.f}</div>` : ''}${b.x.map(cardLine).join('')}</article>`,
 
-  // {k:'poet', x:'লেখকের নাম', s:'জন্ম-মৃত্যু | পরিচয়'}: এর ঠিক পরের card-গুলো এই লেখকের, একসঙ্গে ঘিরে দেখানো হয়
+  // {k:'poet', x:'লেখকের নাম', s:'জন্ম-মৃত্যু | পরিচয়'}: এর ঠিক পরের card বা rtable-গুলো এই লেখকের, একসঙ্গে ঘিরে দেখানো হয়
   poet: b => `<header class="poet"><h2>${md(b.x)}</h2>${b.s ? `<p>${md(b.s)}</p>` : ''}</header>`,
 
   // {k:'band', x}: পাতার ভেতরে বড় ভাগের শিরোনাম / {k:'note', x}: ছোট নোট
@@ -84,10 +84,6 @@ const R = {
   tip: b => `<div class="blk callout tip-c"><b>মনে রাখার কৌশল</b><p>${md(b.x)}</p></div>`,
   trap: b => `<div class="blk callout trap-c"><b>যেখানে ভুল হয়</b><p>${md(b.x)}</p></div>`,
 
-  // {k:'rule', q, r, w:[[শব্দ, রঙ করার অংশ]], x}
-  rule: b => `<article class="blk sp"><h3>${md(b.q)}</h3><div class="rulebox">${md(b.r)}</div>
-    <div class="wgrid">${b.w.map(w => `<span>${hl(w[0], w[1])}</span>`).join('')}</div>${b.x ? `<div class="tip"><b>সাবধান:</b> ${md(b.x)}</div>` : ''}</article>`,
-
   // {k:'words', h, x:['শব্দ']}
   words: b => `<section class="blk card">${head(b.h)}<div class="wgrid big">${b.x.map(w => `<span>${md(w)}</span>`).join('')}</div></section>`,
 
@@ -95,9 +91,9 @@ const R = {
   terms: b => `<section class="blk">${head(b.h)}<div class="terms">${b.x.map(w => `<article class="term"><div class="tg"><span>${esc(w[0])}</span></div><h3>${esc(w[1])}</h3><div class="en">${esc(w[2])}</div><p>${esc(w[3])}</p><dl><dt>তথ্য</dt><dd>${esc(w[4])}</dd><dt>যে প্রশ্নে লিখবেন</dt><dd>${esc(w[5])}</dd></dl></article>`).join('')}</div></section>`,
 
   // রঙে সাজানো নোট: কালো শিরোনাম (bar), ধূসর গুচ্ছ-শিরোনাম (grp), সূত্রের বাক্স (key), হলুদ সংশোধন (fix), সাধারণ লেখা (say, n:1 হলে ধাপ)
-  // {k:'bar', x} / {k:'grp', x} / {k:'key', x} / {k:'fix', x} / {k:'say', x:['লেখা'], n}
+  // {k:'bar', x} / {k:'grp', x, s:'ছোট পরিচয়'} / {k:'key', x} / {k:'fix', x} / {k:'say', x:['লেখা'], n}
   bar: b => `<h2 class="blk nb-bar">${md(b.x)}</h2>`,
-  grp: b => `<h3 class="blk nb-grp">${md(b.x)}</h3>`,
+  grp: b => `<h3 class="blk nb-grp">${md(b.x)}${b.s ? ` <small>${md(b.s)}</small>` : ''}</h3>`,
   key: b => `<p class="blk nb-key">${md(b.x)}</p>`,
   fix: b => `<p class="blk nb-fix">${md(b.x)}</p>`,
   say: b => { const t = b.n ? 'ol' : 'ul'; return b.x.length > 1 ? `<${t} class="blk nb-say">${b.x.map(x => `<li>${md(x)}</li>`).join('')}</${t}>` : `<p class="blk nb-say">${md(b.x[0])}</p>`; },
@@ -123,7 +119,7 @@ const R = {
 export function renderBlocks(blocks) {
   let html = '', open = false;
   for (const b of blocks) {
-    if (open && b.k !== 'card') { html += '</section>'; open = false; }
+    if (open && b.k !== 'card' && b.k !== 'rtable') { html += '</section>'; open = false; }
     if (b.k === 'poet') { html += '<section class="blk poet-set">'; open = true; }
     html += R[b.k] ? R[b.k](b) : '';
   }
