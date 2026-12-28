@@ -19,13 +19,16 @@ const cardLine = ([l, v]) => l
 
 // grid এর ঘর: \n দিলে নতুন লাইন, শেষ লাইন ( দিয়ে শুরু হলে ছোট লাল লেখা (পরীক্ষার নাম)
 const gridCell = s => s.split('\n').map(x => (x.startsWith('(') ? `<small class="ze">${md(x)}</small>` : `<span>${md(x)}</span>`)).join('');
+// গুরুত্বের চিহ্ন: A আগে, B এরপর, C সময় থাকলে
+const badge = g => `<span class="bk-g g${g}">${g}</span>`;
 const EXAM_COL = new Set(['পরীক্ষার নাম ও সাল', 'কোথায় এসেছে']);
 
 const gridTd = (b, c, i) => {
   if (b.nr) return `<td>${md(c)}</td>`;
-  if (i === 0) return `<td class="s">${esc(c)}</td>`;
+  if (i === 0) return `<td class="s">${md(c)}</td>`;
   const key = i === (b.kc || 1);
   if (i === 1) return `<td${key ? ' class="r"' : ''}>${md(c)}</td>`;
+  if (i === b.gc) return `<td class="z">${c ? badge(c) : ''}</td>`;
   if (EXAM_COL.has(b.c[i])) return `<td class="z">${md(c)}</td>`;
   return `<td${key ? ' class="r"' : ''}>${c ? `<div class="ans" tabindex="0">${gridCell(c)}</div>` : ''}</td>`;
 };
@@ -101,7 +104,7 @@ const R = {
   // {k:'rtable', h:'নিয়মের নাম', s:'ধরন', x:[[লেবেল, লেখা]]}: ব্যাকরণের নিয়ম, ধূসর শিরোনামের নিচে লেবেল আর লেখার ছক
   rtable: b => `<h3 class="blk nb-grp">${md(b.h)}${b.s ? ` <small>${md(b.s)}</small>` : ''}</h3><div class="blk nb-wrap"><table class="nb-grid nb-rule"><tbody>${b.x.map(([l, v]) => `<tr${CARD_TONE[l] ? ` class="${CARD_TONE[l]}"` : ''}><th scope="row">${md(l)}</th><td>${CARD_OPEN.has(l) ? md(v) : ans(v)}</td></tr>`).join('')}</tbody></table></div>`,
 
-  // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই, kc: মূল শব্দের কলাম (না দিলে ১), fit:1 হলে ফোনে পাশে সরাতে হয় না,
+  // {k:'grid', c:[কলাম], r:[[ক্রম, মূল শব্দ, ...]], w:[চওড়া %], nr:1 হলে লাল কলাম নেই, kc: মূল শব্দের কলাম (না দিলে ১), fit:1 হলে ফোনে পাশে সরাতে হয় না, gc: A/B/C চিহ্নের কলাম,
   //  two:1 হলে এক সারিতে দুটি করে, ফোনে একটি করে; কলাম তিনটি হতে হবে}: ক্রম ও মূল শব্দ লাল
   grid: b => {
     if (!b.two) return gridTable(b, b.r);
@@ -110,6 +113,17 @@ const R = {
     return `<div class="blk nb-wrap"><table class="nb-grid nb-two"><thead><tr>${th}${th}</tr></thead>
     <tbody>${pairs.map(p => `<tr>${p.map(r => (r || b.c.map(() => '')).map((c, i) => gridTd(b, c, i)).join('')).join('')}</tr>`).join('')}</tbody></table></div>`;
   },
+
+  // {k:'bank', g:'A', x:[[ক্রম, কতবার, প্রশ্ন, [বিকল্প], [বিসিএস], উত্তর, কারণ, [অন্য বিকল্পগুলো কী], [অন্য বিসিএসে ভিন্ন রূপ], [হলুদ সংশোধন]]]}: বিগত প্রশ্নের ছক।
+  // শেষের খালি ঘর বাদ দেওয়া যায়। ফোনে প্রতিটি প্রশ্ন উপর-নিচে সাজে
+  bank: b => `<div class="blk nb-wrap"><table class="nb-grid nb-bank"><thead><tr><th scope="col">ক্রম</th><th scope="col">প্রশ্ন ও option</th><th scope="col">উত্তর</th><th scope="col">কেন, আর অন্যগুলো কী</th></tr></thead>
+    <tbody>${b.x.map(([n, rep, q, o, came, a, why, ot = [], vr = [], fx = []]) => `<tr><td class="bk-n">${badge(b.g)}<b>${n}</b>${rep ? `<small>${md(rep)}</small>` : ''}</td>
+    <td><p class="bk-q">${md(q)}</p>${o.length ? `<p class="bk-o">${o.map(x => `<span>${md(x).replace(/^\(.\)/, '<i>$&</i>')}</span>`).join(' ')}</p>` : ''}<p class="bk-c">${md(came)}</p></td>
+    <td class="r">${ans(a)}</td>
+    <td><div class="ans" tabindex="0"><p>${md(why)}</p>${ot.length ? `<ul>${ot.map(x => `<li>${md(x)}</li>`).join('')}</ul>` : ''}${vr.map(x => `<p class="bk-v">${md(x)}</p>`).join('')}${fx.map(x => `<p class="bk-f">${md(x)}</p>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`,
+
+  // {k:'wq', q:'লিখিত প্রশ্ন', x:[পয়েন্ট], n:'সবুজ নোট'}: লিখিত পরীক্ষার ছোট প্রশ্ন ও point উত্তর
+  wq: b => `<article class="blk nb-wq"><h4>${md(b.q)}</h4><ul class="ans" tabindex="0">${b.x.map(x => `<li>${md(x)}</li>`).join('')}</ul>${b.n ? `<p>${md(b.n)}</p>` : ''}</article>`,
 
   // {k:'quiz', x:[[প্রশ্ন, [বিকল্প], সঠিক সূচক, ব্যাখ্যা]]}
   quiz: b => `<section class="blk quizset" data-n="${b.x.length}"><div class="quiz-h"><h3>নিজেকে যাচাই</h3><span class="score">০ / ${bn(b.x.length)}</span></div>
