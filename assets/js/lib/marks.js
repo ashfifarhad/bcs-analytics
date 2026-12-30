@@ -26,15 +26,17 @@ export const marks = {
 };
 
 // ---------- পাতার লেখা ও অবস্থান ----------
-let root = null, route = null, title = '', pending = null, sel = null, active = null;
+let root = null, route = null, title = '', pending = null, sel = null, active = null, plain = false;
+// notes.js এখানে নিজের কাজ বসায়: আঁকা, মোছা, "নোট" বোতাম
+export const ext = { draw() {}, clear() {}, close() {}, note() {}, selected: () => null, hidePop: () => hide() };
 
-function textNodes() {
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+export function textNodes(top = root, skip = SKIP) {
+  const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   const list = []; let pos = 0, n;
   while ((n = w.nextNode())) { list.push({ n, s: pos, e: pos + n.length }); pos += n.length; }
   return list;
 }
-const fullText = nodes => nodes.map(x => x.n.data).join('');
+export const fullText = nodes => nodes.map(x => x.n.data).join('');
 
 // আলাদা ঘর বা লাইনের লেখা তালিকায় " · " দিয়ে আলাদা দেখায়
 function display(nodes, s, e) {
@@ -62,7 +64,7 @@ function locateAcross(m, nodes) {
 }
 
 const WORD = /[\p{L}\p{M}]/u;
-function locate(m, full, nodes) {
+export function locate(m, full, nodes, anywhere = true) {
   if (full.slice(m.s, m.e) === m.q && (full.slice(0, m.s).endsWith(m.pre) || full.startsWith(m.post, m.e))) return [m.s, m.e];
   let best = null;
   for (let i = full.indexOf(m.q); i >= 0; i = full.indexOf(m.q, i + 1)) {
@@ -71,7 +73,7 @@ function locate(m, full, nodes) {
     const d = Math.abs(i - m.s);
     if (!best || near > best.near || (near === best.near && d < best.d)) best = { i, near, d };
   }
-  if (!best) { // আশপাশের লেখা বদলে গেলেও ছোট শব্দটি পাতায় একবারই থাকলে সেটিই
+  if (!best && anywhere) { // আশপাশের লেখা বদলে গেলেও ছোট শব্দটি পাতায় একবারই থাকলে সেটিই
     const at = [];
     for (let i = full.indexOf(m.q); i >= 0; i = full.indexOf(m.q, i + 1)) if (!WORD.test(full[i - 1] || ' ') || !WORD.test(m.q[0])) at.push(i);
     if (at.length === 1 && m.q.trim().length > 2) best = { i: at[0] };
@@ -79,13 +81,14 @@ function locate(m, full, nodes) {
   return best ? [best.i, best.i + m.q.length] : nodes ? locateAcross(m, nodes) : null;
 }
 
-const make = (nodes, full, s, e, c, old) => ({ id: old?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7), s, e, c, q: full.slice(s, e), pre: full.slice(Math.max(0, s - CTX), s), post: full.slice(e, e + CTX), d: display(nodes, s, e), at: old?.at || Date.now() });
+export const make = (nodes, full, s, e, c, old) => ({ id: old?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 7), s, e, c, q: full.slice(s, e), pre: full.slice(Math.max(0, s - CTX), s), post: full.slice(e, e + CTX), d: display(nodes, s, e), at: old?.at || Date.now() });
 
 // ---------- আঁকা ----------
 const seen = new MutationObserver(() => draw());
 function draw() {
   if (!root?.isConnected) return;
   seen.disconnect();
+  ext.clear();
   root.querySelectorAll('mark[data-m]').forEach(m => { const p = m.parentNode; m.replaceWith(...m.childNodes); p.normalize(); });
   const list = state[route]?.m || [];
   if (list.length) {
@@ -104,16 +107,19 @@ function draw() {
       }
     }
   }
+  ext.draw();
   seen.observe(document.getElementById('app'), { childList: true, subtree: true });
 }
 
+export const redraw = () => draw();
+
 // সিলেকশন থেকে [শুরু, শেষ]
-function selected() {
+export function selectedIn(top, nodes) {
   const g = getSelection();
-  if (!root || !g.rangeCount || g.isCollapsed) return null;
+  if (!g.rangeCount || g.isCollapsed) return null;
   const r = g.getRangeAt(0);
-  if (!r.intersectsNode(root)) return null;
-  const nodes = textNodes(), full = fullText(nodes);
+  if (!r.intersectsNode(top)) return null;
+  const full = fullText(nodes);
   let s = Infinity, e = -1;
   for (const x of nodes) {
     if (!r.intersectsNode(x.n)) continue;
@@ -124,6 +130,7 @@ function selected() {
   while (e > s && /\s/.test(full[e - 1])) e--;
   return e > s ? { s, e, q: full.slice(s, e), rect: r.getBoundingClientRect() } : null;
 }
+const selected = () => (root && !plain ? selectedIn(root, textNodes()) : null);
 
 // [s, e] অংশ থেকে পুরোনো দাগ সরিয়ে, c থাকলে নতুন দাগ বসায়
 function apply(s, e, c) {
@@ -143,7 +150,7 @@ function apply(s, e, c) {
 // ---------- রঙের টুলবার ও ছোট বার্তা ----------
 const pop = document.createElement('div');
 pop.className = 'hl-pop'; pop.hidden = true; pop.setAttribute('role', 'toolbar'); pop.setAttribute('aria-label', 'দাগানোর রং');
-pop.innerHTML = Object.entries(COLORS).map(([c, l]) => `<button type="button" class="hl-c hl-${c}" data-c="${c}" aria-label="${l} রঙে দাগান"></button>`).join('') + '<button type="button" class="hl-x" data-x>মুছুন</button>';
+pop.innerHTML = Object.entries(COLORS).map(([c, l]) => `<button type="button" class="hl-c hl-${c}" data-c="${c}" aria-label="${l} রঙে দাগান"></button>`).join('') + '<button type="button" class="hl-n" data-note>নোট</button><button type="button" class="hl-x" data-x>মুছুন</button>';
 const toast = document.createElement('div');
 toast.className = 'hl-toast'; toast.hidden = true; toast.setAttribute('role', 'status');
 document.body.append(pop, toast);
@@ -159,10 +166,11 @@ function say(html, undo, ms = 4500) {
 export const notify = say;
 
 let shownAt = 0;
-function show(rect, current) {
+function show(rect, current, colors = true) {
+  ext.close();
   shownAt = scrollY; toast.hidden = true;
   pop.querySelector('.hl-x').hidden = !current;
-  pop.querySelectorAll('.hl-c').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === current));
+  pop.querySelectorAll('.hl-c').forEach(b => { b.hidden = !colors; b.setAttribute('aria-pressed', b.dataset.c === current); });
   pop.hidden = false;
   pop.classList.toggle('dock', touch); // ফোনে নিজস্ব কপি-মেনুর সাথে ঠোকাঠুকি এড়াতে নিচে বসে
   if (touch) { pop.style.left = pop.style.top = ''; return; }
@@ -170,13 +178,14 @@ function show(rect, current) {
   pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, rect.left + rect.width / 2 - w / 2))}px`;
   pop.style.top = `${Math.max(70, below + h < innerHeight ? below : Math.min(innerHeight - h - 8, rect.top - h - 8))}px`;
 }
-function hide() { pop.hidden = true; sel = active = null; }
+let noteSel = null, noteId = null; // "নোট" বোতাম চাপলে যেখানে বা যে নোট
+function hide() { pop.hidden = true; sel = active = noteSel = noteId = null; }
 
 let touch = matchMedia('(pointer: coarse)').matches, down = false, wait = 0;
 const check = () => {
   if (down) return;
-  const g = selected();
-  if (g) { sel = g; active = null; show(g.rect); } else if (!active) hide();
+  const g = selected(), n = ext.selected();
+  if (g || n) { show((g || n).rect, null, !!g); sel = g; noteSel = n; active = noteId = null; } else if (!active) hide();
 };
 addEventListener('pointerdown', e => {
   touch = e.pointerType !== 'mouse';
@@ -195,6 +204,7 @@ pop.addEventListener('mousedown', e => e.preventDefault());
 pop.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !root) return;
+  if ('note' in b.dataset) { const at = { sel: noteSel, mark: active, id: noteId }; hide(); ext.note(at); return; }
   const before = marks.snapshot(), c = b.dataset.c, back = () => { marks.restore(before); draw(); };
   if (active) {
     const page = state[route], m = page?.m.find(x => x.id === active);
@@ -205,7 +215,7 @@ pop.addEventListener('click', e => {
   } else return;
   const removed = !c;
   getSelection().removeAllRanges(); hide(); draw();
-  say(!savedOk ? 'এই ব্রাউজারে সেভ করা যাচ্ছে না, পাতা বন্ধ করলে দাগ থাকবে না।' : removed ? 'দাগ মুছে গেছে।' : 'দাগানো হয়েছে। <a href="#marks">আমার দাগ দেখুন</a>', back);
+  say(!savedOk ? 'এই ব্রাউজারে সেভ করা যাচ্ছে না, পাতা বন্ধ করলে দাগ থাকবে না।' : removed ? 'দাগ মুছে গেছে।' : 'দাগানো হয়েছে। <a href="#marks">সব দাগ দেখুন</a>', back);
 });
 
 // দাগে চাপ দিলে রং বদলানো বা মোছা
@@ -215,7 +225,7 @@ document.addEventListener('click', e => {
   if (m.closest('.selftest .ans:not(.shown)')) return;
   e.preventDefault(); // টিক-বাক্সের লেখায় চাপ দিলে টিক যেন না বদলায়
   const d = state[route]?.m.find(x => x.id === m.dataset.m);
-  if (d) { active = d.id; sel = null; clearTimeout(wait); show(m.getBoundingClientRect(), d.c); }
+  if (d) { clearTimeout(wait); show(m.getBoundingClientRect(), d.c); active = d.id; sel = noteSel = null; noteId = e.target.closest('note-t')?.dataset.n; }
 });
 
 addEventListener('storage', e => { if (e.key === KEY) { read(); draw(); } }); // অন্য ট্যাবে দাগালে
@@ -223,8 +233,9 @@ addEventListener('storage', e => { if (e.key === KEY) { read(); draw(); } }); //
 // ---------- রাউটার থেকে ডাকা হয় ----------
 export const openAt = id => { pending = id; };
 export function unmount() { seen.disconnect(); root = null; route = null; toast.hidden = true; hide(); }
-export function mount(id, name) {
-  read();
+// list: তালিকার পাতা, এখানে রং দেওয়া যায় না, শুধু নোট
+export function mount(id, name, { list = false } = {}) {
+  read(); plain = list;
   route = id; title = name;
   root = document.getElementById('lbody') || document.getElementById('app');
   draw();
@@ -236,6 +247,6 @@ export function mount(id, name) {
     return;
   }
   try {
-    if (!localStorage.getItem(HINT)) { localStorage.setItem(HINT, '1'); say('গুরুত্বপূর্ণ লাইন বা শব্দ সিলেক্ট করুন, দাগানোর রং আসবে।', null, 8000); }
+    if (!plain && !localStorage.getItem(HINT)) { localStorage.setItem(HINT, '1'); say('গুরুত্বপূর্ণ লাইন বা শব্দ সিলেক্ট করুন, দাগানোর রং আসবে।', null, 8000); }
   } catch { /* */ }
 }

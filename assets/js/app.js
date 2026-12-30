@@ -3,7 +3,7 @@
 //   #learn, #learn/<বিষয়>, #learn/<বিষয়>/<লেসন>   শেখার পথ
 //   #overview, #focus, #deep, #lit, #topics(-<বিষয়>), #<বিষয়ের id>   প্রশ্ন বিশ্লেষণ
 //   #rev                     রিভিশন
-//   #marks                   আমার দাগ: সব দাগানো লেখা
+//   #marks                   দাগ ও নোট: সব দাগানো লেখা আর নিজের নোট
 import { esc, setTitle } from './lib/util.js';
 import { S } from './data/exam.js';
 import { home } from './pages/home.js';
@@ -12,8 +12,9 @@ import { overview, detail, focus, deep, topics, lit } from './pages/analysis.js'
 import { rev } from './pages/revise.js';
 import { marksPage } from './pages/marks.js';
 import { mount, unmount } from './lib/marks.js';
+import { mountNotes, unmountNotes, readyNotes } from './lib/notes.js';
 
-const NAV = [['home', 'হোম'], ['learn', 'শিখুন'], ['overview', '<span class="wide">প্রশ্ন </span>বিশ্লেষণ'], ['rev', 'রিভিশন'], ['marks', 'আমার দাগ']];
+const NAV = [['home', 'হোম'], ['learn', 'শিখুন'], ['overview', '<span class="wide">প্রশ্ন </span>বিশ্লেষণ'], ['rev', 'রিভিশন'], ['marks', 'দাগ ও নোট']];
 const ANA = [['overview', 'সারসংক্ষেপ'], ['focus', 'কী আগে পড়বেন'], ['deep', 'বিশেষ বিশ্লেষণ'], ['lit', 'সাহিত্য: কোনটা কতবার'], ['topics', 'গুরুত্বপূর্ণ টপিক']];
 const OLD = { memo: 'learn', spell: 'learn/bngr/spelling' }; // পুরোনো লিংক
 
@@ -33,7 +34,7 @@ async function route() {
   if (OLD[id]) { location.replace('#' + OLD[id]); return; }
   const [a, b, c] = id.split('/');
   const s = S.find(x => x.id === a);
-  unmount();
+  unmountNotes(); unmount();
   try {
     if (a === 'learn') { nav('learn'); await (c ? lessonPage(b, c) : b ? subjectPage(b) : learnHub()); }
     else if (a === 'rev') { nav('rev'); rev(); setTitle('প্রিলি রিভিশন'); }
@@ -51,8 +52,11 @@ async function route() {
   }
   if (!(a === 'deep' && b)) window.scrollTo(0, 0);
   if ((decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'home') !== id) return; // এর মধ্যে অন্য পাতায় চলে গেছেন
-  // পড়ার পাতাগুলোতে দাগানো চালু; তালিকার পাতায় নয়
-  if (document.getElementById('lbody') || nav.current === 'overview' || nav.current === 'rev') mount(a === 'deep' ? a : id, document.title.replace(' · বিসিএস প্রস্তুতি', ''));
+  if (nav.current === 'marks') return;
+  // পড়ার পাতায় দাগ ও নোট দুটোই, তালিকার পাতায় শুধু নোট
+  const reading = document.getElementById('lbody') || nav.current === 'overview' || nav.current === 'rev';
+  const at = nav.current === 'home' ? 'home' : a === 'deep' ? a : id, name = nav.current === 'home' ? 'হোম' : document.title.replace(' · বিসিএস প্রস্তুতি', '');
+  mountNotes(at, name); mount(at, name, { list: !reading }); readyNotes();
 }
 
 // আলো/অন্ধকার থিম
