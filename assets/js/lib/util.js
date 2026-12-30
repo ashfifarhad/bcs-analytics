@@ -7,8 +7,15 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const app = () => document.getElementById('app');
 
+// গাঢ় অংশের সীমা যেন অক্ষর আর তার কারচিহ্নের মাঝখানে না পড়ে: কা**র্ত**িক → কা**র্তি**ক, বা**ং**লা → **বাং**লা
+const SIGN = '\\u0981-\\u0983\\u09bc\\u09be-\\u09cd\\u09d7';
+const LETTER = `[\\u0985-\\u09b9\\u09dc-\\u09e1]`;
+const CUT = new RegExp(`((?:${LETTER}\\u09bc?\\u09cd)*${LETTER}[${SIGN}]*)?\\*\\*(.+?)\\*\\*([${SIGN}]*)`, 'g');
+const wholeLetters = s => s.replace(CUT, (_, before = '', bold, after) =>
+  (before.endsWith('\u09cd') || new RegExp(`^[${SIGN}]`).test(bold) ? `**${before}` : `${before}**`) + `${bold}${after}**`);
+
 // **শব্দ** লিখলে গাঢ় হয়, [লেখা](#ঠিকানা) লিখলে সাইটের ভেতরের লিংক, a^{x} ও a_{x} লিখলে ঘাত ও ভিত্তি, বাকিটা এস্কেপ করা
-export const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#[\w/-]+)\)/g, '<a href="$2">$1</a>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+export const md = s => wholeLetters(esc(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#[\w/-]+)\)/g, '<a href="$2">$1</a>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
 
 export const store = {
   get(key, fallback) {
