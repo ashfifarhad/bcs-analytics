@@ -10,7 +10,7 @@ mark[data-m]{cursor:pointer}
 .hl-pop{display:flex;gap:4px;padding:5px;align-items:center}
 .hl-pop[hidden],.hl-toast[hidden],.hl-pop [hidden]{display:none}
 .hl-pop.dock{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%)}
-.hl-pop button{min-width:44px;height:44px;border:0;border-radius:10px;cursor:pointer;font:600 15px "Noto Sans Bengali",system-ui,sans-serif}
+.hl-pop button{min-width:44px;height:44px;border:0;border-radius:10px;cursor:pointer;font:600 15px "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif}
 .hl-c{background-clip:content-box;padding:8px}
 .hl-pop .hl-c[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
 .hl-pop .hl-x{background:transparent;color:#fff;padding:0 12px}
